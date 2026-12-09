@@ -107,6 +107,7 @@ Dirigida pelos widgets reais: busca ML -> erro 403 apresentado na interface
 (token ausente); busca Amazon -> orientação de credenciais; importação de
 5 produtos reais observados na Amazon BR; filtro de preço, ordenação,
 seleção com imagem/link, persistência ao fechar/reabrir comprovadas.
-test_desktop_radar atualizado: 9 testes (busca ML com sold_quantity,
-bloqueio sem credenciais, persistência). Regressão final na venv:
-raiz 63/63 + WAN 12/12 = 75 testes aprovados.
+test_desktop_radar atualizado: 10 testes (busca ML com sold_quantity,
+bloqueio sem credenciais, persistência, botão Atualizar painel com
+confirmação visível). Regressão final na venv:
+raiz 64/64 + WAN 12/12 = 76 testes aprovados.

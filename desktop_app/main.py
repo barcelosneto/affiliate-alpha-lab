@@ -8,6 +8,7 @@ de commercial_intelligence/affiliate; dados demonstrativos são rotulados.
 import io
 import os
 import sys
+import time
 import urllib.request
 import webbrowser
 from pathlib import Path
@@ -775,10 +776,16 @@ class App(tk.Tk):
             metrics["intelligence"].configure(
                 text=f"Candidatos reais elegíveis agora: {d['eligible_real_count']} "
                      f"(use Radar → Ranking Top 5 para a prévia atual)")
+        return d
 
     def refresh_all(self):
-        self.refresh_dashboard()
+        d = self.refresh_dashboard()
         self.refresh_radar()
+        if d:
+            self.set_status(
+                f"Painel atualizado às {time.strftime('%H:%M:%S')} — "
+                f"{d['real_count']} produto(s) real(is), {d['demo_count']} demonstrativo(s), "
+                f"{d['configured_sources']}/{d['sources_total']} fonte(s) configurada(s).")
 
 
 def main():

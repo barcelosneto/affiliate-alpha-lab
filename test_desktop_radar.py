@@ -144,5 +144,56 @@ class TestGuiSmoke(unittest.TestCase):
                 pass
 
 
+class TestBotaoAtualizarPainel(unittest.TestCase):
+    def test_atualizar_painel_reflete_banco_e_confirma(self):
+        try:
+            import tkinter as tk
+            root = tk.Tk()
+        except Exception as exc:
+            self.skipTest(f"Tk indisponível neste ambiente: {exc}")
+        svc = None
+        try:
+            root.withdraw()
+            with tempfile.TemporaryDirectory() as td:
+                db = Path(td) / "c.sqlite"
+                svc = RadarService(commercial_db=db, core_db=Path(td) / "core.sqlite",
+                                   selection_path=Path(td) / "sel.json", root=Path(td))
+                from desktop_app.main import App
+                app = App(service=svc)
+                self.assertEqual(app._card_real[1].cget("text"), "0")
+                other = RadarService(commercial_db=db, core_db=Path(td) / "core.sqlite",
+                                     selection_path=Path(td) / "sel.json", root=Path(td))
+                other.register_manual({"source": "mercadolivre", "source_product_id": "MLB-UPD-1",
+                                       "name": "Produto Atualização", "price_brl": 100.0,
+                                       "commission_brl": 10.0, "benefit": "Teste", "available": True})
+                other.close()
+                def find(w, text):
+                    try:
+                        if str(w.cget("text")) == text:
+                            return w
+                    except Exception:
+                        pass
+                    for ch in w.winfo_children():
+                        r = find(ch, text)
+                        if r is not None:
+                            return r
+                    return None
+                btn = find(app, "Atualizar painel")
+                self.assertIsNotNone(btn)
+                btn.invoke()
+                app.update_idletasks()
+                self.assertEqual(app._card_real[1].cget("text"), "1")
+                self.assertTrue(str(app._status.cget("text")).startswith("Painel atualizado"))
+                app.destroy()
+                svc.close(); svc = None
+        finally:
+            if svc is not None:
+                svc.close()
+            try:
+                root.destroy()
+            except Exception:
+                pass
+
+
 if __name__ == "__main__":
     unittest.main()
