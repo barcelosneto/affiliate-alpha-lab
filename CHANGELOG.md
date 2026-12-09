@@ -2,6 +2,12 @@
 
 Formato inspirado em Keep a Changelog. Datas em 2026-12-09 (ambiente local).
 
+## [0.5.1] — 2026-12-09 — Affiliate Intelligence na GUI
+
+### Adicionado
+- Página **Affiliate Intelligence** funcional na interface existente: formulário de premissas do operador (views, CTR, CVR, aprovação, custo de produção) persistido em `premissas.json` (validação pelo carregador oficial, chaves por produto preservadas), tabela de ranking econômico (comissão/venda, lucro esperado e sob estresse, elegibilidade, audiovisual) com filtros (somente elegíveis, incluir demonstrativos, busca), painel **Top 5**, detalhes/motivos do produto selecionado, geração de **briefing comercial** em Markdown e salvamento da seleção Top 5 para o Intelligence.
+- Testes: premissas+ranking elegível, briefing do serviço e smoke da página tocando os widgets (total do projeto: 77 aprovados na venv).
+
 ## [0.5.0] — 2026-12-09 — Desktop (GUI) + Affiliate Radar completo
 
 ### Adicionado

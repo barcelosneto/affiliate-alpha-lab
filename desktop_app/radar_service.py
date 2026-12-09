@@ -257,3 +257,62 @@ class RadarService:
         sel = ci.select_top5(ranked)
         return {"candidates": sel["candidates"], "demo_only": sel["demo_only"],
                 "assumptions_file_used": bool(assumptions)}
+
+    # --------------------------------------------------- Intelligence --
+    @property
+    def assumptions_path(self):
+        return self.root / "premissas.json"
+
+    def load_premises_raw(self):
+        """Premissas brutas do arquivo (para preencher o formulário da GUI)."""
+        if not self.assumptions_path.exists():
+            return {}
+        try:
+            data = json.loads(self.assumptions_path.read_text(encoding="utf-8-sig"))
+            return data if isinstance(data, dict) else {}
+        except Exception:
+            return {}
+
+    def save_premises(self, default_values):
+        """Grava premissas globais (estimativas do operador), preservando chaves por produto."""
+        current = self.load_premises_raw()
+        cleaned = {k: v for k, v in (default_values or {}).items() if v is not None}
+        if cleaned:
+            current["default"] = cleaned
+        else:
+            current.pop("default", None)
+        # Valida via o carregador oficial antes de gravar (CTR/CVR/aprovação/custo/views).
+        tmp = self.root / ".premissas.tmp.json"
+        tmp.write_text(json.dumps(current, ensure_ascii=False, indent=2), encoding="utf-8")
+        try:
+            normalized = ci.load_assumptions(tmp)
+        finally:
+            tmp.unlink(missing_ok=True)
+        self.assumptions_path.write_text(
+            json.dumps(current, ensure_ascii=False, indent=2), encoding="utf-8")
+        return normalized
+
+    def intelligence_ranking(self, assumptions=None, include_demo=True):
+        """Ranking econômico completo sobre os produtos mais recentes."""
+        if assumptions is None:
+            assumptions = self._load_assumptions()
+        ranked = ci.rank_observations(self.latest(), assumptions)
+        if not include_demo:
+            ranked = [r for r in ranked if r["data_kind"] == "real"]
+            for i, r in enumerate(ranked, 1):
+                r["position"] = i
+        return ranked
+
+    def intelligence_top5(self, assumptions=None):
+        ranked = self.intelligence_ranking(assumptions, include_demo=True)
+        return ci.select_top5(ranked)
+
+    def brief_for(self, source, product_id, assumptions=None):
+        obs = next((o for o in self.latest()
+                    if o["source"] == source and o["source_product_id"] == str(product_id)), None)
+        if obs is None:
+            raise ValueError("Produto não encontrado no histórico comercial.")
+        if assumptions is None:
+            assumptions = self._load_assumptions()
+        entry = ci.rank_observations([obs], assumptions)[0]
+        return ci.commercial_brief(obs, entry, assumptions)

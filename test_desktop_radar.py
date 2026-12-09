@@ -83,6 +83,22 @@ class TestRadarService(unittest.TestCase):
         self.assertEqual(self.svc.export_csv(rows, out), 2)
         self.assertIn("source_product_id", out.read_text(encoding="utf-8").splitlines()[0])
 
+    def test_premissas_e_ranking_intelligence(self):
+        prem = {"expected_views": 10000, "ctr": 0.02, "cvr": 0.05,
+                "approval": 0.8, "production_cost_brl": 30}
+        saved = self.svc.save_premises(prem)
+        self.assertEqual(saved["default"]["production_cost_cents"], 3000)
+        self.assertTrue(self.svc.assumptions_path.exists())
+        ranked = self.svc.intelligence_ranking()
+        r1 = next(r for r in ranked if r["source_product_id"] == "R1")
+        # R1: comissão R$ 20, vendas=8 -> receita R$ 160, estresse R$ 80-30 = R$ 50
+        self.assertEqual(r1["expected_net_cents"], 13000)
+        self.assertEqual(r1["stress_net_cents"], 5000)
+        self.assertTrue(r1["eligible"])
+        texto = self.svc.brief_for("mercadolivre", "R1")
+        self.assertIn("Briefing comercial", texto)
+        self.assertIn("Estimativas", texto)
+
     def test_busca_ml_parseia_vendidos_e_salva(self):
         from unittest.mock import patch
         payload = {"results": [ml("S1", 300.0, sold_quantity=1500, rating=4.7, reviews_count=88),
@@ -132,6 +148,11 @@ class TestGuiSmoke(unittest.TestCase):
                     app = App(service=svc)
                     self.assertEqual(len(app._frames), 7)
                     self.assertIn("radar", app._frames)
+                    self.assertIn("intelligence", app._frames)
+                    app.show("intelligence")
+                    app.update_idletasks()
+                    self.assertTrue(hasattr(app, "_intel_tree"))
+                    self.assertIn("Produtos ranqueados", app._intel_summary.cget("text"))
                     app.destroy()
                 finally:
                     svc.close(); svc = None

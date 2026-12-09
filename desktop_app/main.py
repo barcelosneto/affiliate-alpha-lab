@@ -115,8 +115,9 @@ class App(tk.Tk):
         self._frames = {}
         self._build_dashboard()
         self._build_radar()
+        self._build_intelligence()
         for key, _label in MODULES:
-            if key not in ("dashboard", "radar"):
+            if key not in ("dashboard", "radar", "intelligence"):
                 self._build_placeholder(key)
         self._status = tk.Label(self, text="Pronto.", anchor="w", relief="sunken",
                                 bg="#e8eef4", fg="#33475e", font=("Segoe UI", 9))
@@ -129,6 +130,9 @@ class App(tk.Tk):
         self._frames[key].pack(fill="both", expand=True)
         for name, btn in self._nav.items():
             btn.configure(bg=ACCENT if name == key else SIDEBAR_BG)
+        if key == "intelligence":
+            self._load_premises_form()
+            self._calculate_ranking()
 
     def set_status(self, text):
         self._status.configure(text=text)
@@ -726,6 +730,238 @@ class App(tk.Tk):
                 messagebox.showinfo("Produto cadastrado", f"{obs['name']} salvo no histórico comercial.", parent=self)
         ttk.Button(win, text="Salvar produto", style="Accent.TButton", command=save).grid(
             row=len(fields) + 1, column=1, sticky="e", padx=8, pady=10)
+
+    # ------------------------------------------------------- intelligence --
+    def _build_intelligence(self):
+        frame = tk.Frame(self._content, bg="#f3f5f8")
+        self._frames["intelligence"] = frame
+        self._intel_ranked = []
+        self._intel_by_key = {}
+        tk.Label(frame, text="Affiliate Intelligence", bg="#f3f5f8", fg="#172638",
+                 font=("Segoe UI", 18, "bold")).pack(anchor="w", padx=18, pady=(14, 4))
+        tk.Label(frame, text="Ranking econômico por lucro sob estresse, com premissas do operador "
+                             "(estimativas) separadas dos dados reais das fontes.",
+                 bg="#f3f5f8", fg="#596777", font=("Segoe UI", 10)).pack(anchor="w", padx=18)
+
+        prem = tk.LabelFrame(frame, text="Premissas de conversão e custo (estimativas do operador)",
+                             bg="white", fg="#33475e", font=("Segoe UI", 11, "bold"))
+        prem.pack(fill="x", padx=18, pady=10)
+        cells = []
+        for col in range(5):
+            cell = tk.Frame(prem, bg="white")
+            cell.grid(row=0, column=col, padx=6, pady=(8, 2), sticky="w")
+            cells.append(cell)
+        self._p_views = ttk.Entry(cells[0], width=14)
+        self._p_ctr = ttk.Entry(cells[1], width=10)
+        self._p_cvr = ttk.Entry(cells[2], width=10)
+        self._p_approval = ttk.Entry(cells[3], width=11)
+        self._p_cost = ttk.Entry(cells[4], width=13)
+        for (label, widget), cell in zip([
+                ("Views esperadas", self._p_views), ("CTR (%)", self._p_ctr),
+                ("CVR (%)", self._p_cvr), ("Aprovação (%)", self._p_approval),
+                ("Custo de produção (R$)", self._p_cost)], cells):
+            tk.Label(cell, text=label, bg="white", fg="#596777", font=("Segoe UI", 9)).pack(anchor="w")
+            widget.pack(anchor="w")
+        actions = tk.Frame(prem, bg="white")
+        actions.grid(row=1, column=0, columnspan=5, padx=6, pady=(2, 8), sticky="w")
+        ttk.Button(actions, text="Salvar premissas e calcular", style="Accent.TButton",
+                   command=self._save_premises_and_calc).pack(side="left", padx=3)
+        self._intel_only_eligible = tk.BooleanVar(value=False)
+        self._intel_include_demo = tk.BooleanVar(value=False)
+        tk.Checkbutton(actions, text="Somente elegíveis", variable=self._intel_only_eligible,
+                       bg="white", font=("Segoe UI", 10)).pack(side="left", padx=8)
+        tk.Checkbutton(actions, text="Incluir demonstrativos", variable=self._intel_include_demo,
+                       bg="white", font=("Segoe UI", 10)).pack(side="left", padx=8)
+        tk.Label(actions, text="Buscar:", bg="white", fg="#596777").pack(side="left", padx=(10, 3))
+        self._intel_query = ttk.Entry(actions, width=22)
+        self._intel_query.pack(side="left", padx=3)
+        ttk.Button(actions, text="Calcular ranking", command=self._calculate_ranking).pack(side="left", padx=3)
+
+        self._intel_summary = tk.Label(frame, text="", bg="white", fg="#33475e",
+                                       font=("Segoe UI", 10), anchor="w", justify="left",
+                                       highlightbackground="#d5dee8", highlightthickness=1)
+        self._intel_summary.pack(fill="x", padx=18, pady=(0, 8))
+        if not hasattr(self, "_placeholder_metrics"):
+            self._placeholder_metrics = {}
+        self._placeholder_metrics["intelligence"] = self._intel_summary
+
+        body = tk.PanedWindow(frame, bg="#f3f5f8")
+        body.pack(fill="both", expand=True, padx=18, pady=(0, 10))
+        left = tk.LabelFrame(body, text="Ranking econômico", bg="white", fg="#33475e",
+                             font=("Segoe UI", 11, "bold"))
+        body.add(left, stretch="always")
+        cols = ("pos", "name", "source", "data_kind", "commission", "expected",
+                "stress", "audio", "eligible")
+        self._intel_tree = ttk.Treeview(left, columns=cols, show="headings")
+        for col, text, wdt in zip(cols, ("#", "Produto", "Fonte", "Dado", "Comissão/venda",
+                                         "Lucro esperado", "Lucro estresse", "Audiovisual", "Elegível"),
+                                  (36, 320, 110, 95, 105, 115, 115, 90, 80)):
+            self._intel_tree.heading(col, text=text)
+            self._intel_tree.column(col, width=wdt, anchor="w")
+        vscroll = ttk.Scrollbar(left, orient="vertical", command=self._intel_tree.yview)
+        hscroll = ttk.Scrollbar(left, orient="horizontal", command=self._intel_tree.xview)
+        self._intel_tree.configure(yscrollcommand=vscroll.set, xscrollcommand=hscroll.set)
+        self._intel_tree.pack(side="left", fill="both", expand=True)
+        vscroll.pack(side="right", fill="y")
+        hscroll.pack(side="bottom", fill="x")
+        self._intel_tree.tag_configure("demo", foreground="#8a9bb0")
+        self._intel_tree.bind("<<TreeviewSelect>>", lambda _e: self._on_intel_select())
+
+        bottom = tk.Frame(body, bg="#f3f5f8")
+        body.add(bottom, stretch="never")
+        top5_frame = tk.LabelFrame(bottom, text="Top 5 candidatos", bg="white", fg="#33475e",
+                                   font=("Segoe UI", 11, "bold"))
+        top5_frame.pack(fill="x", pady=(0, 8))
+        tcols = ("pos", "name", "commission", "stress", "audio")
+        self._top5_tree = ttk.Treeview(top5_frame, columns=tcols, show="headings", height=5)
+        for col, text, wdt in zip(tcols, ("#", "Produto", "Comissão/venda", "Estresse", "Audiovisual"),
+                                  (36, 280, 110, 110, 90)):
+            self._top5_tree.heading(col, text=text)
+            self._top5_tree.column(col, width=wdt, anchor="w")
+        self._top5_tree.pack(fill="x", padx=8, pady=8)
+        btns = tk.Frame(bottom, bg="#f3f5f8")
+        btns.pack(fill="x", pady=(0, 8))
+        ttk.Button(btns, text="Gerar briefing do selecionado", style="Accent.TButton",
+                   command=self._generate_brief).pack(side="left", padx=3)
+        ttk.Button(btns, text="Salvar seleção Top 5", command=self._save_top5_selection).pack(side="left", padx=3)
+        details = tk.LabelFrame(bottom, text="Detalhes e motivos", bg="white", fg="#33475e",
+                                font=("Segoe UI", 11, "bold"))
+        details.pack(fill="both", expand=True)
+        self._intel_details = tk.Label(details, text="Calcule o ranking e selecione um produto.",
+                                       bg="white", fg="#596777", font=("Segoe UI", 9),
+                                       justify="left", anchor="nw", wraplength=420)
+        self._intel_details.pack(fill="both", expand=True, padx=10, pady=8)
+
+    def _premises_from_form(self):
+        def pct(text):
+            text = (text or "").strip()
+            return None if not text else float(text.replace(".", "").replace(",", ".")
+                                                if "," in text else text) / 100.0
+        def plain_float(text):
+            text = (text or "").strip()
+            return None if not text else float(text.replace(".", "").replace(",", ".")
+                                                if "," in text else text)
+        def plain_int(text):
+            text = (text or "").strip()
+            return None if not text else int(float(text))
+        return {
+            "expected_views": plain_int(self._p_views.get()),
+            "ctr": pct(self._p_ctr.get()),
+            "cvr": pct(self._p_cvr.get()),
+            "approval": pct(self._p_approval.get()),
+            "production_cost_brl": plain_float(self._p_cost.get()),
+        }
+
+    def _load_premises_form(self):
+        raw = (self.service.load_premises_raw() or {}).get("default") or {}
+        def fmt_pct(v):
+            return "" if v is None else f"{(v * 100 if v <= 1 else v):g}".replace(".", ",")
+        def set_entry(widget, text):
+            widget.delete(0, "end")
+            if text not in (None, ""):
+                widget.insert(0, str(text))
+        set_entry(self._p_views, raw.get("expected_views", ""))
+        set_entry(self._p_ctr, fmt_pct(raw.get("ctr")))
+        set_entry(self._p_cvr, fmt_pct(raw.get("cvr")))
+        set_entry(self._p_approval, fmt_pct(raw.get("approval")))
+        set_entry(self._p_cost, raw.get("production_cost_brl", ""))
+
+    def _save_premises_and_calc(self):
+        def go():
+            return self.service.save_premises(self._premises_from_form())
+        saved = self.run_safe(go)
+        if saved is None:
+            return
+        self.set_status("Premissas salvas em premissas.json (estimativas do operador).")
+        self._calculate_ranking()
+
+    def _calculate_ranking(self):
+        def go():
+            return self.service.intelligence_ranking(
+                include_demo=bool(self._intel_include_demo.get()))
+        ranked = self.run_safe(go)
+        if ranked is None:
+            return
+        self._intel_ranked = ranked
+        self._intel_by_key = {r["key"]: r for r in ranked}
+        query = self._intel_query.get().strip().lower()
+        shown = [r for r in ranked
+                 if (not self._intel_only_eligible.get() or r["eligible"])
+                 and (not query or query in r["name"].lower())]
+        for iid in self._intel_tree.get_children():
+            self._intel_tree.delete(iid)
+        for r in shown:
+            tags = ("demo",) if r["data_kind"] != "real" else ()
+            self._intel_tree.insert("", "end", iid=r["key"], values=(
+                r["position"], r["name"], SHORT.get(r["source"], r["source"]),
+                "Real" if r["data_kind"] == "real" else "Demonstrativo",
+                brl(r["gross_commission_per_sale_cents"]), brl(r["expected_net_cents"]),
+                brl(r["stress_net_cents"]), r["audiovisual"]["score"],
+                "sim" if r["eligible"] else "não"), tags=tags)
+        top5 = self.run_safe(lambda: self.service.intelligence_top5())
+        if top5 is not None:
+            for iid in self._top5_tree.get_children():
+                self._top5_tree.delete(iid)
+            for i, c in enumerate(top5["candidates"], 1):
+                self._top5_tree.insert("", "end", values=(
+                    i, c["name"], brl(c["gross_commission_per_sale_cents"]),
+                    brl(c["stress_net_cents"]), c["audiovisual"]["score"]))
+            self._top5_candidates = top5["candidates"]
+            self._top5_demo_only = top5["demo_only"]
+        else:
+            self._top5_candidates = []
+        eligible = sum(1 for r in ranked if r["eligible"])
+        self._intel_summary.configure(
+            text=(f"Produtos ranqueados: {len(ranked)} | Elegíveis: {eligible} | "
+                  f"Exibidos: {len(shown)} | "
+                  f"Premissas: {'premissas.json em uso' if self.service.assumptions_path.exists() else 'não definidas (lucro projetado indisponível)'}"))
+        self.set_status(f"Ranking calculado: {len(shown)} produto(s) exibido(s).")
+
+    def _selected_intel(self):
+        sel = self._intel_tree.selection()
+        return self._intel_by_key.get(sel[0]) if sel else None
+
+    def _on_intel_select(self):
+        r = self._selected_intel()
+        if not r:
+            return
+        a = r["audiovisual"]
+        self._intel_details.configure(
+            text=(f"{r['name']} ({r['key']})\n"
+                  f"Comissão/venda: {brl(r['gross_commission_per_sale_cents'])} | "
+                  f"Esperado: {brl(r['expected_net_cents'])} | Estresse: {brl(r['stress_net_cents'])}\n"
+                  f"Audiovisual: {a['score']} (confiança {a['confidence']}, forte: {'sim' if a['strong'] else 'não'})\n"
+                  f"Componentes: {a['components']}\n"
+                  f"Motivos/lacunas: {'; '.join(r['reasons']) if r['reasons'] else 'nenhum'}"))
+
+    def _generate_brief(self):
+        r = self._selected_intel()
+        if not r:
+            messagebox.showwarning("Briefing", "Selecione um produto no ranking primeiro.", parent=self)
+            return
+        path = filedialog.asksaveasfilename(parent=self, title="Salvar briefing comercial",
+                                            defaultextension=".md", filetypes=[("Markdown", "*.md")],
+                                            initialfile=f"briefing-{r['key'].replace(':', '-')}.md")
+        if not path:
+            return
+        def go():
+            return self.service.brief_for(r["source"], r["source_product_id"])
+        text = self.run_safe(go)
+        if text is None:
+            return
+        Path(path).write_text(text, encoding="utf-8")
+        messagebox.showinfo("Briefing gerado", f"Briefing salvo em:\n{path}", parent=self)
+
+    def _save_top5_selection(self):
+        candidates = getattr(self, "_top5_candidates", [])
+        if not candidates:
+            messagebox.showwarning("Top 5", "Calcule o ranking primeiro — nenhum candidato disponível.", parent=self)
+            return
+        keys = [(c["source"], c["source_product_id"]) for c in candidates]
+        res = self.run_safe(lambda: self.service.send_to_intelligence(keys))
+        if res:
+            messagebox.showinfo("Seleção salva",
+                                f"{res['count']} candidato(s) do Top 5 registrados em:\n{res['path']}", parent=self)
 
     # -------------------------------------------------------- placeholders --
     def _build_placeholder(self, key):

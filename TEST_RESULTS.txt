@@ -111,3 +111,12 @@ test_desktop_radar atualizado: 10 testes (busca ML com sold_quantity,
 bloqueio sem credenciais, persistência, botão Atualizar painel com
 confirmação visível). Regressão final na venv:
 raiz 64/64 + WAN 12/12 = 76 testes aprovados.
+
+--- Affiliate Intelligence (GUI, 9 de dezembro de 2026) ---
+test_desktop_radar: 11 testes (premissas+ranking elegível com briefing,
+smoke com abertura da página Intelligence e cálculo pela tela).
+Homologação dirigida pelos widgets: premissas salvas pela interface,
+ranking dos 5 produtos reais recalculado (0 elegíveis: comissão não
+informada pela fonte, motivo exibido), captura em
+homologation/gui-intelligence-homologacao.png.
+Regressão final na venv: raiz 65/65 + WAN 12/12 = 77 testes aprovados.

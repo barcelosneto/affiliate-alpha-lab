@@ -45,6 +45,7 @@ Atualizada em 9 de dezembro de 2026 (sessão OpenCode). Detalhes e evidências e
 1. **GUI + Radar completo — feito:** `desktop_app/` (Tkinter/stdlib na venv) com Painel geral, sidebar dos seis módulos, Radar funcional completo (busca/importação/cadastro/filtros/histórico/conexões/exportação/envio ao Intelligence) sobre as funções reais; demais módulos como páginas informativas com contadores reais.
 2. **Atalho + abertura — feito:** `Affiliate Alpha Lab.lnk` na Área de Trabalho (pythonw, sem terminal) e aplicativo aberto ao final da tarefa.
 3. **Testes:** 7 novos do Desktop; total **73/73 aprovados** na venv (66 anteriores preservados). Próximas telas: Intelligence primeiro (já há prévia de Top 5 no Radar), depois Analytics/Pages/Distribution/WAN Studio.
+4. **Affiliate Intelligence na GUI — feito:** premissas persistidas, ranking/Top 5/briefing funcionais sobre o SQLite real (homologado dirigindo os widgets; captura em `homologation/gui-intelligence-homologacao.png`). Total atualizado: **77/77 aprovados**. Próximas telas: Analytics, Pages, Distribution e WAN Studio, nessa ordem sugerida.
 
 ### Adendo Agnes (TLS/temporal/auditoria) — feito em 2026-12-09
 
