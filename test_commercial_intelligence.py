@@ -122,7 +122,7 @@ class TestAdapters(unittest.TestCase):
 class TestSources(unittest.TestCase):
     def test_status_cinco_fontes_sem_valores(self):
         fake = {"AMAZON_ACCESS_KEY_ID": "VALORFAKE1", "AMAZON_SECRET_ACCESS_KEY": "VALORFAKE2",
-                "AMAZON_PARTNER_TAG": "VALORFAKE3"}
+                "AMAZON_CREDENTIAL_VERSION": "VALORFAKE4", "AMAZON_PARTNER_TAG": "VALORFAKE3"}
         with patch.dict(os.environ, fake):
             st = ci.source_status()
         self.assertEqual([s["source"] for s in st],

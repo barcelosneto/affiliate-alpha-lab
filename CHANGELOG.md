@@ -2,6 +2,12 @@
 
 Formato inspirado em Keep a Changelog. Datas em 2026-12-09 (ambiente local).
 
+## [0.6.1] — 2026-12-09 — Partner Tag Amazon nos links de afiliado
+
+### Adicionado
+- Configuração local do Partner Tag da Amazon (arquivo `affiliate_config.json`, fora do Git) com campo na tela Conexões; produtos Amazon da listagem/detalhe passam a gerar automaticamente o link de afiliado com `?tag=<sua-tag>` (incl. cadastro manual de produto Amazon). Doc oficial da Creators API reconferida: tag sozinha monta links, mas preço automático exige credenciais (Credential ID/Secret/Version de conta Associates aceita com vendas qualificadas) — nunca pedidas no chat nem versionadas.
+- Total de testes atualizado: **87 aprovados** na venv (root 75 + WAN 12).
+
 ## [0.6.0] — 2026-12-09 — Web local (ambiente web, Dashboard + Radar)
 
 ### Adicionado

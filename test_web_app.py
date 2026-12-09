@@ -104,6 +104,23 @@ class TestWebApp(unittest.TestCase):
         self.assertEqual(code, 502)
         self.assertIn("credenciais", json.loads(body)["error"])
 
+    def test_amazon_tag_e_link_gerado(self):
+        code, body = self.call("/api/config/amazon-tag", "POST", {"tag": "minhaloja-20"})
+        self.assertEqual(code, 200, body)
+        form = {"source": "amazon", "source_product_id": "B0WEBTAG", "name": "Prod Tag Web",
+                "product_kind": "physical", "price_brl": 50.0, "benefit": "Benefício",
+                "url": "https://www.amazon.com.br/dp/B0WEBTAG", "available": True}
+        code, _ = self.call("/api/products/manual", "POST", {"form": form})
+        self.assertEqual(code, 201)
+        code, body = self.call("/api/products?source=amazon")
+        rows = json.loads(body)
+        self.assertEqual(len(rows), 1)
+        self.assertIn("tag=minhaloja-20", rows[0]["affiliate_url"])
+        code, body = self.call("/api/products/amazon-link", "POST",
+                               {"source": "amazon", "product_id": "B0WEBTAG"})
+        self.assertEqual(code, 200, body)
+        self.assertIn("tag=minhaloja-20", json.loads(body)["affiliate_url"])
+
     def test_sources_sem_valores(self):
         code, body = self.call("/api/sources")
         self.assertEqual(code, 200)

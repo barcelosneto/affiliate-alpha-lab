@@ -8,8 +8,10 @@ Nenhum dado é inventado: observações demonstrativas são separadas das reais.
 
 import csv
 import json
+import re
 import sys
 import tempfile
+import urllib.parse
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -40,6 +42,57 @@ class RadarService:
 
     def close(self):
         self.conn.close()
+
+    # ------------------------------------------------- config. Amazon --
+    @property
+    def config_path(self):
+        return self.root / "affiliate_config.json"
+
+    def get_amazon_tag(self):
+        if not self.config_path.exists():
+            return None
+        try:
+            data = json.loads(self.config_path.read_text(encoding="utf-8"))
+            tag = str(data.get("amazon_partner_tag") or "").strip()
+            return tag or None
+        except Exception:
+            return None
+
+    def set_amazon_tag(self, tag):
+        tag = (tag or "").strip()
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]{2,78}-20", tag):
+            raise ValueError("Partner Tag inválido: esperado o formato da sua conta (ex.: nome-20).")
+        current = {}
+        if self.config_path.exists():
+            try:
+                current = json.loads(self.config_path.read_text(encoding="utf-8"))
+            except Exception:
+                current = {}
+        current["amazon_partner_tag"] = tag
+        self.config_path.write_text(json.dumps(current, indent=2), encoding="utf-8")
+        return tag
+
+    @staticmethod
+    def build_amazon_link(url, tag):
+        parts = urllib.parse.urlsplit(url)
+        if parts.scheme != "https" or not (parts.hostname or "").endswith("amazon.com.br"):
+            raise ValueError("URL da Amazon inválida para gerar link de afiliado.")
+        query = [(k, v) for k, v in urllib.parse.parse_qsl(parts.query, keep_blank_values=True) if k != "tag"]
+        query.append(("tag", tag))
+        return urllib.parse.urlunsplit(parts._replace(query=urllib.parse.urlencode(query)))
+
+    def amazon_affiliate_link(self, source, product_id):
+        if source != "amazon":
+            raise ValueError("Geração de link automático disponível apenas para produtos Amazon.")
+        tag = self.get_amazon_tag()
+        if not tag:
+            raise ValueError("Partner Tag da Amazon não configurado (veja Conexões das plataformas).")
+        obs = next((o for o in self.latest()
+                    if o["source"] == "amazon" and o["source_product_id"] == str(product_id)), None)
+        if obs is None:
+            raise ValueError("Produto Amazon não encontrado no histórico comercial.")
+        base = obs.get("url") or f"https://www.amazon.com.br/dp/{obs['source_product_id']}"
+        return self.build_amazon_link(base, tag)
 
     # ---------------------------------------------------------- fontes --
     def sources_status(self):
@@ -82,6 +135,15 @@ class RadarService:
                 if eff is None or eff < f["min_commission_cents"]:
                     continue
             out.append(o)
+        tag = self.get_amazon_tag()
+        if tag:
+            for o in out:
+                if o["source"] == "amazon":
+                    base = o.get("url") or f"https://www.amazon.com.br/dp/{o['source_product_id']}"
+                    try:
+                        o["affiliate_url_generated"] = self.build_amazon_link(base, tag)
+                    except Exception:
+                        pass
         return out
 
     # ------------------------------------------------------- dashboard --
@@ -224,6 +286,14 @@ class RadarService:
             {"products": [payload]}, data_kind=kind)
         if errors or not obs:
             raise ValueError("Não foi possível cadastrar: " + ("; ".join(errors) or "payload inválido"))
+        if source == "amazon" and not obs[0].get("affiliate_url"):
+            tag = self.get_amazon_tag()
+            if tag:
+                base = obs[0].get("url") or f"https://www.amazon.com.br/dp/{payload['id']}"
+                try:
+                    obs[0]["affiliate_url"] = self.build_amazon_link(base, tag)
+                except Exception:
+                    pass
         ci.save_observations(self.conn, obs)
         return obs[0]
 

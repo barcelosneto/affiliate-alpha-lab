@@ -122,7 +122,7 @@ async function loadProducts(){
       <td>${num(o.demand_signal)}</td><td>${num(o.sold_quantity)}</td>
       <td>${o.available===true?"sim":o.available===false?"não":"—"}</td><td>${(o.collected_at||"").slice(0,10)}</td>
       <td><span class="badge ${o.data_kind}">${o.data_kind==="real"?"Real":"Demonstrativo"}</span></td>
-      <td>${o.url?`<a href="${o.url}" target="_blank" rel="noopener">Abrir</a>`:"—"}</td>`;
+      <td>${(o.affiliate_url_generated||o.affiliate_url||o.url)?`<a href="${o.affiliate_url_generated||o.affiliate_url||o.url}" target="_blank" rel="noopener sponsored">Abrir${o.affiliate_url_generated?" (afiliado)":""}</a>`:"—"}</td>`;
     body.appendChild(tr);
   });
   $("#productsCount").textContent=`${currentProducts.length} produto(s) exibido(s).`;
@@ -147,7 +147,8 @@ async function selectProduct(o){
     Disponível: ${o.available===true?"sim":o.available===false?"não":"não informada"}<br>
     ${o.benefit?`Benefício informado: ${escapeHtml(o.benefit)}<br>`:""}
     Link original: ${o.url?`<a href="${o.url}" target="_blank" rel="noopener">${escapeHtml(o.url)}</a>`:"não informado"}
-    ${o.commission_evidence?`<br>Evidência da comissão: ${escapeHtml(o.commission_evidence)}`:""}</p>`;
+    ${o.commission_evidence?`<br>Evidência da comissão: ${escapeHtml(o.commission_evidence)}`:""}
+    ${o.affiliate_url_generated?`<br>Seu link de afiliado Amazon: <a href="${o.affiliate_url_generated}" target="_blank" rel="noopener sponsored">${escapeHtml(o.affiliate_url_generated)}</a>`:""}</p>`;
   try{
     const h=await api(`/api/products/${encodeURIComponent(o.source)}/${encodeURIComponent(o.source_product_id)}/history`);
     $("#historyRows").innerHTML=h.history.map(x=>`<tr><td>${(x.collected_at||"").slice(0,10)}</td><td>${brl(x.price_cents_brl)}</td><td>${brl(effCommission(x))}</td><td>${num(x.rating)}</td><td>${x.available===true?"sim":x.available===false?"não":"—"}</td></tr>`).join("");
@@ -268,6 +269,7 @@ $("#commissionForm").addEventListener("submit", async ev=>{
 // ---------------- conexões ----------------
 async function openConnections(){
   const rows=await api("/api/sources");
+  try{ const cfg=await api("/api/config/amazon-tag"); $("#amazonTag").value=cfg.tag||""; }catch(e){}
   $("#connRows").innerHTML=rows.map(s=>`<tr><td>${SHORT[s.source]||s.source}</td><td>${s.configured?"Sim":"Não"}</td>
     <td>${s.env_present.join(", ")||"—"}</td><td>${s.env_missing.join(", ")||"—"}</td><td>${s.live_fetch}</td></tr>`).join("");
   $("#connGuidance").textContent=rows.map(s=>`${SHORT[s.source]||s.source}: ${s.notes}`).join("\n")+
@@ -351,6 +353,13 @@ $("#btnExportJson").addEventListener("click", exportJson);
 $("#btnSendIntel").addEventListener("click", ()=>sendSelectedToIntelligence().catch(e=>setStatus(`Erro: ${e.message}`,true)));
 $("#btnConnections").addEventListener("click", ()=>openConnections().catch(e=>setStatus(`Erro: ${e.message}`,true)));
 $("#connClose").addEventListener("click", ()=>$("#connDialog").close());
+$("#btnSaveTag").addEventListener("click", async ()=>{
+  try{
+    const r=await api("/api/config/amazon-tag",{method:"POST",body:JSON.stringify({tag:$("#amazonTag").value.trim()})});
+    setStatus(`Partner Tag Amazon salvo: ${r.tag}. Links de afiliado serão gerados nos produtos Amazon.`);
+    await loadProducts();
+  }catch(e){ setStatus(`Erro: ${e.message}`,true); }
+});
 $("#btnManual").addEventListener("click", ()=>$("#manualDialog").showModal());
 $("#mCancel").addEventListener("click", ()=>$("#manualDialog").close());
 $("#manualForm").addEventListener("submit", async ev=>{

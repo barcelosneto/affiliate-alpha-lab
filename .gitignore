@@ -4,6 +4,7 @@ __pycache__/
 *.sqlite
 *.sqlite-journal
 commercial_selection.json
+affiliate_config.json
 backups/
 homologation/*.mp4
 .DS_Store

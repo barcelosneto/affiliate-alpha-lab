@@ -47,11 +47,14 @@ SOURCE_META = {
     "amazon": {
         "label": "Amazon",
         "product_kinds": ["physical", "digital"],
-        "env": ["AMAZON_ACCESS_KEY_ID", "AMAZON_SECRET_ACCESS_KEY", "AMAZON_PARTNER_TAG"],
+        "env": ["AMAZON_ACCESS_KEY_ID", "AMAZON_SECRET_ACCESS_KEY",
+                "AMAZON_CREDENTIAL_VERSION", "AMAZON_PARTNER_TAG"],
         "credentials_required": True,
         "live": "requires_credentials",
-        "notes": "Product Advertising API (conta de associados aprovada). Payloads "
-                 "oficiais/exportações são aceitos; sem scraping de amazon.com.",
+        "notes": "Creators API (sucessora da PA-API): exige conta Associates aceita, "
+                 "vendas qualificadas e credenciais (Credential ID/Secret/Version) geradas "
+                 "no Associates Central; o Partner Tag sozinho só monta links de afiliado. "
+                 "Payloads oficiais/exportações são aceitos; sem scraping de amazon.com.",
     },
     "mercadolivre": {
         "label": "Mercado Livre",

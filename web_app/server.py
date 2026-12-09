@@ -126,6 +126,8 @@ def make_handler(service_factory):
                     self._send(self._with_service(lambda s: s.intelligence_top5()))
                 elif path == "/api/intelligence/premissas":
                     self._send(self._with_service(lambda s: s.load_premises_raw()))
+                elif path == "/api/config/amazon-tag":
+                    self._send(self._with_service(lambda s: {"tag": s.get_amazon_tag()}))
                 else:
                     self._send({"error": "rota não encontrada"}, 404)
             except Exception as exc:
@@ -166,6 +168,13 @@ def make_handler(service_factory):
                 elif path == "/api/intelligence/premissas":
                     saved = self._with_service(lambda s: s.save_premises(data.get("default") or {}))
                     self._send({"saved": True, "normalized": saved})
+                elif path == "/api/config/amazon-tag":
+                    tag = self._with_service(lambda s: s.set_amazon_tag(data.get("tag", "")))
+                    self._send({"tag": tag})
+                elif path == "/api/products/amazon-link":
+                    link = self._with_service(lambda s: s.amazon_affiliate_link(
+                        data.get("source"), data.get("product_id")))
+                    self._send({"affiliate_url": link})
                 elif path == "/api/intelligence/brief":
                     text = self._with_service(lambda s: s.brief_for(
                         data.get("source"), data.get("product_id")))

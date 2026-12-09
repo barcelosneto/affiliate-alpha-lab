@@ -113,6 +113,22 @@ class TestRadarService(unittest.TestCase):
             self.svc.set_commission("mercadolieve", "R1", commission_brl=1) if False else \
                 self.svc.set_commission("mercadolivre", "R1", commission_brl=1, commission_percent=5)
 
+    def test_amazon_tag_gera_link_de_afiliado(self):
+        self.assertIsNone(self.svc.get_amazon_tag())
+        with self.assertRaises(ValueError):
+            self.svc.set_amazon_tag("sem formato")
+        self.assertEqual(self.svc.set_amazon_tag("minhaloja-20"), "minhaloja-20")
+        self.svc.register_manual({
+            "source": "amazon", "source_product_id": "B0TAG001", "name": "Prod Amazon Tag",
+            "product_kind": "physical", "price_brl": 100.0, "benefit": "Benefício",
+            "url": "https://www.amazon.com.br/dp/B0TAG001?tag=outro-20", "available": True})
+        rows = self.svc.list_products({"query": "Prod Amazon Tag"})
+        self.assertEqual(len(rows), 1)
+        self.assertIn("tag=minhaloja-20", rows[0]["affiliate_url_generated"])
+        self.assertNotIn("outro-20", rows[0]["affiliate_url_generated"])
+        link = self.svc.amazon_affiliate_link("amazon", "B0TAG001")
+        self.assertEqual(link, rows[0]["affiliate_url_generated"])
+
     def test_busca_ml_parseia_vendidos_e_salva(self):
         from unittest.mock import patch
         payload = {"results": [ml("S1", 300.0, sold_quantity=1500, rating=4.7, reviews_count=88),

@@ -131,3 +131,11 @@ Verificação no navegador: dashboard e Radar web com os 5 produtos reais
 (5/5 miniaturas e imagem do detalhe carregadas); diálogo Informar
 comissão abre com o produto selecionado (fechado sem salvar no teste).
 Regressão final na venv: raiz 73/73 + WAN 12/12 = 85 testes aprovados.
+
+--- Partner Tag Amazon + contagem final (9 de dezembro de 2026) ---
+Tag local configurada via serviço (arquivo affiliate_config.json ignorado
+pelo Git) e link gerado/conferido para produto real (Oster B0CY2Z1KPS
+com ?tag=). Testes novos: tag/link no serviço e na API web.
+Regressão final na venv: raiz 75/75 + WAN 12/12 = 87 testes aprovados
+(total correto corrente; contadores de seções anteriores eram parciais
+por etapa).

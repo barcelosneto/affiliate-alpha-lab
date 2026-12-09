@@ -210,6 +210,11 @@
   <h2>Conexões das plataformas</h2>
   <div class="tablewrap"><table><thead><tr><th>Fonte</th><th>Configurada</th><th>Variáveis presentes</th><th>Faltantes</th><th>Busca ao vivo</th></tr></thead>
   <tbody id="connRows"></tbody></table></div>
+  <div class="toolbar">
+    <label>Partner Tag Amazon (sua conta)<input id="amazonTag" placeholder="ex.: seunome-20"></label>
+    <button id="btnSaveTag" class="primary">Salvar tag</button>
+  </div>
+  <p class="muted">A tag monta seus links de afiliado Amazon automaticamente. Ela não é segredo, mas fica só neste computador (arquivo local, fora do GitHub). Preço automático via API exige ainda Credential ID/Secret da Creators API.</p>
   <pre id="connGuidance" class="info"></pre>
   <p class="muted">As chaves ficam no ambiente do usuário; esta tela nunca recebe nem mostra valores de credenciais.</p>
   <button id="connClose" class="ghost">Fechar</button>
