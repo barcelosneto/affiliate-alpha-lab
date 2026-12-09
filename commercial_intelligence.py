@@ -243,7 +243,18 @@ def _generic(item):
         item.get("reviews_count", item.get("review_count", item.get("total_reviews"))), "reviews_count")
     g["demand_signal"] = _int_ge0(item.get("demand_signal"), "demand_signal")
     g["sold_quantity"] = _int_ge0(item.get("sold_quantity"), "sold_quantity")
-    g["image_url"] = _url(item.get("image_url") or item.get("image"))
+    _img_raw = None
+    for _f in ("image_url", "image", "thumbnail", "cover_image", "main_image", "photo", "picture"):
+        if item.get(_f):
+            _img_raw = item[_f]
+            break
+    if _img_raw is None and isinstance(item.get("pictures"), list) and item["pictures"]:
+        _img_raw = item["pictures"][0]
+    if _img_raw is None and isinstance(item.get("images"), list) and item["images"]:
+        _img_raw = item["images"][0]
+    if isinstance(_img_raw, dict):
+        _img_raw = _img_raw.get("url") or _img_raw.get("src")
+    g["image_url"] = _url(_img_raw) if _img_raw else None
     g["video_url"] = _url(item.get("video_url") or item.get("demo_video_url"))
     cents, pct, ctype = _commission(item)
     g["commission_cents_brl"], g["commission_percent"], g["commission_type"] = cents, pct, ctype

@@ -95,6 +95,14 @@ class TestAdapters(unittest.TestCase):
         self.assertEqual(o["reviews_count"], 5000)
         self.assertTrue(o["available"])
 
+    def test_imagem_vem_de_thumbnail_ou_cover(self):
+        o = parse_um("mercadolivre", ml_item("IMG1", thumbnail="https://example.com/thumb.jpg"))
+        self.assertEqual(o["image_url"], "https://example.com/thumb.jpg")
+        h = parse_um("hotmart", {"id": "h-img", "name": "Curso Img",
+                                 "price": {"value": 100.0, "currency": "BRL"},
+                                 "cover_image": "https://example.com/cover.jpg"})
+        self.assertEqual(h["image_url"], "https://example.com/cover.jpg")
+
     def test_invalidos_pulados_e_ausentes_sao_none(self):
         payload = {"products": [
             ml_item("BAD1", price=-5),
