@@ -1,0 +1,49 @@
+{
+  "source": "amazon",
+  "data_kind": "real",
+  "collected_at": "2026-12-09T17:47:00+00:00",
+  "note": "Observado manualmente na página oficial de busca da Amazon Brasil (https://www.amazon.com.br/s?k=cafeteira+espresso) em 2026-12-09 pelo operador/automação de homologação. Preços/avaliações são os exibidos na listagem naquele momento; comissão não é exibida publicamente (permanece ausente).",
+  "products": [
+    {
+      "ASIN": "B0FG3JMMM4",
+      "ItemInfo": {"Title": {"DisplayValue": "Gaggia Cafeteira Espresso Manual Classic GT 110v"}},
+      "Offers": {"Listings": [{"Price": {"Amount": 12434.39, "Currency": "BRL"}}]},
+      "DetailPageURL": "https://www.amazon.com.br/dp/B0FG3JMMM4",
+      "Images": {"Primary": {"Large": {"URL": "https://m.media-amazon.com/images/I/71jLdxXSnvL._AC_UL320_.jpg"}}},
+      "rating": 5.0
+    },
+    {
+      "ASIN": "B0GNCGSGSY",
+      "ItemInfo": {"Title": {"DisplayValue": "MONDIAL, Cafeteira Espresso Dolce Crema 20 Bar, Preto/InoX 1200W, 110V - C-21-E-CNP"}},
+      "Offers": {"Listings": [{"Price": {"Amount": 521.54, "Currency": "BRL"}}]},
+      "DetailPageURL": "https://www.amazon.com.br/dp/B0GNCGSGSY",
+      "Images": {"Primary": {"Large": {"URL": "https://m.media-amazon.com/images/I/519WgVWYaKL._AC_UL320_.jpg"}}},
+      "rating": 4.5
+    },
+    {
+      "ASIN": "B0GW9PLK7J",
+      "ItemInfo": {"Title": {"DisplayValue": "Cafeteira Espresso Automática Série Pro Midea 127V"}},
+      "Offers": {"Listings": [{"Price": {"Amount": 2984.44, "Currency": "BRL"}}]},
+      "DetailPageURL": "https://www.amazon.com.br/dp/B0GW9PLK7J",
+      "Images": {"Primary": {"Large": {"URL": "https://m.media-amazon.com/images/I/71224dQx7aL._AC_UL320_.jpg"}}},
+      "rating": 4.4
+    },
+    {
+      "ASIN": "B0GNCKHV9G",
+      "ItemInfo": {"Title": {"DisplayValue": "MONDIAL, Cafeteira Espresso Automática Dolce Latte 20 bar, Preto/Inox 1250W, 220V - CCL-01"}},
+      "Offers": {"Listings": [{"Price": {"Amount": 873.05, "Currency": "BRL"}}]},
+      "DetailPageURL": "https://www.amazon.com.br/dp/B0GNCKHV9G",
+      "Images": {"Primary": {"Large": {"URL": "https://m.media-amazon.com/images/I/51D04KXWjcL._AC_UL320_.jpg"}}},
+      "rating": 4.3
+    },
+    {
+      "ASIN": "B0CY2Z1KPS",
+      "ItemInfo": {"Title": {"DisplayValue": "Oster Cafeteira Espresso OCAF900 Digital, 127V"}},
+      "Offers": {"Listings": [{"Price": {"Amount": 485.92, "Currency": "BRL"}}]},
+      "DetailPageURL": "https://www.amazon.com.br/dp/B0CY2Z1KPS",
+      "Images": {"Primary": {"Large": {"URL": "https://m.media-amazon.com/images/I/619uZwDplLL._AC_UL320_.jpg"}}},
+      "rating": 4.5,
+      "reviews_count": 642
+    }
+  ]
+}

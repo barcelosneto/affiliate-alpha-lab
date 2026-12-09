@@ -1,0 +1,45 @@
+{
+  "id": "piloto-curso",
+  "product": {
+    "id": "curso",
+    "name": "Curso de Excel",
+    "platform": "Exemplo",
+    "source": "FICTICIO",
+    "observed_at": "2026-12-09T08:00:00-03:00",
+    "benefit": "Exemplo de aulas sobre planilhas",
+    "affiliate_url": "",
+    "mode": "demo",
+    "commission_cents": 5000,
+    "cost_cents": 1500,
+    "ctr": 0.02,
+    "cvr": 0.03,
+    "approval": 0.8,
+    "views": 5000,
+    "demand": 80
+  },
+  "projection": {
+    "id": "curso",
+    "name": "Curso de Excel",
+    "mode": "demo",
+    "expected_clicks": 100.0,
+    "expected_approved_sales": 2.4,
+    "expected_net_brl": 105.0,
+    "stress_net_brl": 45.0,
+    "breakeven_cvr": 0.00375,
+    "demand_signal": 80,
+    "fresh": true,
+    "eligible": true
+  },
+  "disclosure": "Publicidade • link de afiliado. Posso receber comissão.",
+  "scenes": [
+    "Product reference: Curso de Excel. Neutral studio close-up, preserve actual product appearance.",
+    "Show only verified feature: Exemplo de aulas sobre planilhas. Use authorized reference imagery.",
+    "Product hero shot: Curso de Excel. Clean background. No invented branding or specs."
+  ],
+  "narration": [
+    "Conheça Curso de Excel.",
+    "Exemplo de aulas sobre planilhas",
+    "Confira os detalhes no link indicado. Link de afiliado."
+  ],
+  "status": "draft_review_required"
+}

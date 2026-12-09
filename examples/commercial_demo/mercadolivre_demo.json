@@ -1,0 +1,20 @@
+{
+  "data_kind": "demo",
+  "source": "mercadolivre",
+  "note": "DADOS DEMONSTRATIVOS FICTÍCIOS — não são preço, comissão ou disponibilidade reais. Formato aproximado de item da API oficial do Mercado Livre.",
+  "products": [
+    {
+      "id": "MLB-DEMO-1",
+      "title": "Produto Físico Demonstrativo B",
+      "price": 249.9,
+      "currency_id": "BRL",
+      "available_quantity": 12,
+      "permalink": "https://www.mercadolivre.com.br/p/MLB-DEMO-1",
+      "thumbnail": "https://example.com/demo-b.jpg",
+      "benefit": "Benefício demonstrativo informado no payload",
+      "rating": 4.2,
+      "reviews_count": 350,
+      "demand_signal": 60
+    }
+  ]
+}

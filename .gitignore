@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+*.sqlite
+*.sqlite-journal
+commercial_selection.json
+backups/
+homologation/*.mp4
+.DS_Store

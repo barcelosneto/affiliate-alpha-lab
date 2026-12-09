@@ -1,0 +1,41 @@
+[
+  {
+    "id": "curso",
+    "name": "Curso de Excel",
+    "mode": "demo",
+    "expected_clicks": 100.0,
+    "expected_approved_sales": 2.4,
+    "expected_net_brl": 105.0,
+    "stress_net_brl": 45.0,
+    "breakeven_cvr": 0.00375,
+    "demand_signal": 80,
+    "fresh": true,
+    "eligible": true
+  },
+  {
+    "id": "compressor",
+    "name": "Compressor portátil",
+    "mode": "demo",
+    "expected_clicks": 125.0,
+    "expected_approved_sales": 4.0,
+    "expected_net_brl": 64.0,
+    "stress_net_brl": 28.0,
+    "breakeven_cvr": 0.0044444444444444444,
+    "demand_signal": 100,
+    "fresh": true,
+    "eligible": true
+  },
+  {
+    "id": "fone",
+    "name": "Fone Bluetooth",
+    "mode": "demo",
+    "expected_clicks": 50.0,
+    "expected_approved_sales": 0.8,
+    "expected_net_brl": -6.0,
+    "stress_net_brl": -8.0,
+    "breakeven_cvr": 0.05,
+    "demand_signal": 200,
+    "fresh": true,
+    "eligible": false
+  }
+]

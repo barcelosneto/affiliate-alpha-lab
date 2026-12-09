@@ -1,0 +1,11 @@
+services:
+  studio:
+    build: .
+    env_file: .env
+    ports:
+      - "127.0.0.1:7860:7860"
+    volumes:
+      - studio_data:/app/outputs
+    restart: unless-stopped
+volumes:
+  studio_data:

@@ -1,0 +1,13 @@
+{
+  "mcp": {
+    "servers": {
+      "affiliate-media-studio": {
+        "type": "local",
+        "command": [
+          "C:\\Users\\82033625\\.codex\\plugins\\affiliate-media-studio\\.venv\\Scripts\\python.exe",
+          "C:\\Users\\82033625\\.codex\\plugins\\affiliate-media-studio\\server.py"
+        ]
+      }
+    }
+  }
+}

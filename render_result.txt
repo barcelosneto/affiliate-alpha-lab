@@ -1,0 +1,5 @@
+[
+  "/mnt/data/affiliate_v0_1/campaigns/piloto-compressor/video_demo/video.mp4",
+  "/mnt/data/affiliate_v0_1/campaigns/piloto-compressor/video_demo/legendas.srt",
+  "/mnt/data/affiliate_v0_1/campaigns/piloto-compressor/video_demo/projeto.json"
+]

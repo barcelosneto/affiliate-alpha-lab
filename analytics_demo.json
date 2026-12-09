@@ -1,0 +1,28 @@
+[
+  {
+    "campaign": "piloto-compressor",
+    "mode": "demo",
+    "views": 0,
+    "clicks": 0,
+    "ctr": null,
+    "approved_commission_brl": 0.0,
+    "reversals_brl": 0.0,
+    "cost_brl": 0.0,
+    "net_brl": 0.0,
+    "roi": null,
+    "decision": "review_data"
+  },
+  {
+    "campaign": "piloto-curso",
+    "mode": "demo",
+    "views": 1,
+    "clicks": 1,
+    "ctr": 1.0,
+    "approved_commission_brl": 50.0,
+    "reversals_brl": 0.0,
+    "cost_brl": 15.0,
+    "net_brl": 35.0,
+    "roi": 2.3333333333333335,
+    "decision": "continue_test"
+  }
+]

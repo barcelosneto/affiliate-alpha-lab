@@ -1,0 +1,4 @@
+id,name,platform,source,observed_at,benefit,affiliate_url,mode,commission_brl,campaign_cost_brl,ctr,cvr,approval,expected_views,demand_signal
+compressor,Compressor portátil,Exemplo,FICTICIO,2026-12-09T08:00:00-03:00,Exemplo de uso para calibragem de pneus,,demo,18,8,0.025,0.04,0.8,5000,100
+curso,Curso de Excel,Exemplo,FICTICIO,2026-12-09T08:00:00-03:00,Exemplo de aulas sobre planilhas,,demo,50,15,0.02,0.03,0.8,5000,80
+fone,Fone Bluetooth,Exemplo,FICTICIO,2026-12-09T08:00:00-03:00,Exemplo de conexão sem fio,,demo,5,10,0.01,0.02,0.8,5000,200

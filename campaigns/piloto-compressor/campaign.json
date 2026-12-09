@@ -1,0 +1,45 @@
+{
+  "id": "piloto-compressor",
+  "product": {
+    "id": "compressor",
+    "name": "Compressor portátil",
+    "platform": "Exemplo",
+    "source": "FICTICIO",
+    "observed_at": "2026-12-09T08:00:00-03:00",
+    "benefit": "Exemplo de uso para calibragem de pneus",
+    "affiliate_url": "",
+    "mode": "demo",
+    "commission_cents": 1800,
+    "cost_cents": 800,
+    "ctr": 0.025,
+    "cvr": 0.04,
+    "approval": 0.8,
+    "views": 5000,
+    "demand": 100
+  },
+  "projection": {
+    "id": "compressor",
+    "name": "Compressor portátil",
+    "mode": "demo",
+    "expected_clicks": 125.0,
+    "expected_approved_sales": 4.0,
+    "expected_net_brl": 64.0,
+    "stress_net_brl": 28.0,
+    "breakeven_cvr": 0.0044444444444444444,
+    "demand_signal": 100,
+    "fresh": true,
+    "eligible": true
+  },
+  "disclosure": "Publicidade • link de afiliado. Posso receber comissão.",
+  "scenes": [
+    "Product reference: Compressor portátil. Neutral studio close-up, preserve actual product appearance.",
+    "Show only verified feature: Exemplo de uso para calibragem de pneus. Use authorized reference imagery.",
+    "Product hero shot: Compressor portátil. Clean background. No invented branding or specs."
+  ],
+  "narration": [
+    "Conheça Compressor portátil.",
+    "Exemplo de uso para calibragem de pneus",
+    "Confira os detalhes no link indicado. Link de afiliado."
+  ],
+  "status": "draft_review_required"
+}

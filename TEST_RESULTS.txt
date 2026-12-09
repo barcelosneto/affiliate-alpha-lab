@@ -1,0 +1,112 @@
+test_campaign (test_affiliate.TestCommercial.test_campaign) ... ok
+test_ledger (test_affiliate.TestCommercial.test_ledger) ... ok
+test_rank (test_affiliate.TestCommercial.test_rank) ... ok
+test_stale (test_affiliate.TestCommercial.test_stale) ... ok
+test_unsafe_url (test_affiliate.TestCommercial.test_unsafe_url) ... ok
+test_validation (test_affiliate.TestCommercial.test_validation) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.013s
+
+OK
+
+--- Apêndice Windows/OpenCode (9 de dezembro de 2026) ---
+Ambiente: Windows, Python 3.14.7, SEM PYTHONUTF8 (encoding padrão cp1252).
+Baseline antes da correção: 5/6 (test_campaign falhava ao ler UTF-8).
+Após UTF-8 explícito + comando doctor:
+test_cli_erro_limpo (test_affiliate.TestAmbiente.test_cli_erro_limpo) ... ok
+test_doctor_cli (test_affiliate.TestAmbiente.test_doctor_cli) ... ok
+test_doctor_estrutura (test_affiliate.TestAmbiente.test_doctor_estrutura) ... ok
+test_campaign (test_affiliate.TestCommercial.test_campaign) ... ok
+test_ledger (test_affiliate.TestCommercial.test_ledger) ... ok
+test_rank (test_affiliate.TestCommercial.test_rank) ... ok
+test_stale (test_affiliate.TestCommercial.test_stale) ... ok
+test_unsafe_url (test_affiliate.TestCommercial.test_unsafe_url) ... ok
+test_validation (test_affiliate.TestCommercial.test_validation) ... ok
+----------------------------------------------------------------------
+Ran 9 tests
+OK
+
+WAN Studio (wan_studio/test_engine.py + test_jobs.py): 12/12 OK em 9,746 s,
+com gradio 6.5.1 (pip) e eSpeak NG 1.52.0 instalados com autorização.
+Detalhes no relatório de execução.
+
+--- Apêndice V0.3 Commercial Intelligence (9 de dezembro de 2026, venv dedicada) ---
+Interpretador: .venv\Scripts\python.exe (Python 3.14.7, pip check limpo).
+test_commercial_intelligence: Ran 18 tests in 1.648s — OK
+ (adapters Amazon/Mercado Livre/Shopee/Hotmart/Kiwify; inválidos pulados e
+ ausentes=None; sources sem valores; economia com/sem premissas; vencimento
+ >7d; apelo audiovisual; Top 5 exclui demo e limita a 5; briefing
+ fato/estimativa/lacuna; histórico/evolução; exportação CSV→Radar;
+ fetch ML mockado; fetch demais fontes bloqueado; CLI ponta a ponta).
+Regressão na venv: núcleo test_affiliate 9/9 OK; WAN test_engine+test_jobs
+12/12 OK em 9,715 s. Total: 39 testes aprovados.
+Fetch real ao Mercado Livre a partir desta máquina: URLError (endpoint/rede
+inacessível em 2026-12-09) — não é falha dos testes mockados.
+
+--- Apêndice V0.4 Commercial Content Factory (9 de dezembro de 2026, venv dedicada) ---
+test_content_factory: Ran 15 tests — OK
+ (cadastro manual/URL mockada; validação bloqueante vs avisos; 3 abordagens
+ distintas sem prova inventada; roteiros 15/30/60; trava do gateway MCP nos
+ dois sentidos — bloqueado não chama generate_*; cliente stdio contra
+ servidor fake; página rastreável/responsiva; editor local com narração/
+ legendas; factory sem render e com render via editor local; CLI limpa).
+Regressão na venv: núcleo+CI+factory 42/42 (23,463 s) e WAN 12/12 (10,223 s).
+Total preservado + novo: 54 testes aprovados.
+Interoperabilidade real MCP (media-status): servidor respondeu com as 6
+ferramentas; custo-zero não confirmado nos provedores (geração bloqueada).
+
+--- Apêndice Homologação de vídeo por IA (9 de dezembro de 2026) ---
+test_media_homologation: Ran 8 tests — OK
+ (diagnóstico bloqueado/elegível/sem chave; sonda Agnes /v1/models sem
+ vazar chave e sem chamar runner quando ausente; verify nunca gera;
+ attempt bloqueado não chama generate_* nem cria arquivo; attempt
+ liberado com fake copia e valida o header).
+Regressão na venv: raiz 50/50 (core 9 + CI 18 + factory 15 + homologação 8)
+e WAN 12/12. Total: 62 testes aprovados.
+Evidência real: diagnose MCP disponível (6 ferramentas); Agnes HTTP 200 em
+/v1/models com o modelo; NVIDIA rota documentada HTTP 404 (GET/POST inválido);
+attempt Agnes e NVIDIA = blocked, custo efetivo não incorrido, sem MP4.
+
+--- Adendo Agnes TLS/temporal/auditoria (9 de dezembro de 2026) ---
+Servidor MCP (venv dedicada do plugin, truststore 0.10.5): contexto SSL
+explícito via truststore.SSLContext em todos os clientes httpx (validação
+preservada, sem verify=False). list_agnes_models pelo processo MCP:
+HTTP 200, has_target_model=true (antes: CERTIFICATE_VERIFY_FAILED no httpx).
+Lógica do servidor provada por subprocesso: marcador legado "yes" inválido,
+expirado inválido, futuro válido; _free_only_ok bloqueia preço publicado >0;
+auditoria JSONL gravada sem o texto do prompt (tentativa real bloqueada
+registrada no audit_generation.jsonl do plugin).
+test_media_homologation: 11 testes OK (3 novos: temporal no diagnose,
+preferência da sonda MCP, lógica do servidor). Regressão na venv:
+raiz 53/53 (core 9 + CI 18 + factory 15 + homologação 11) e WAN 12/12.
+Total: 65 testes aprovados. Geração segue bloqueada só pela confirmação
+humana de elegibilidade da conta Agnes.
+
+--- Tentativa única real + correção de mapeamento (9 de dezembro de 2026) ---
+Marcador temporal válido confirmado pelo usuário no helper (expira
+2027-01-08); diagnose elegível via MCP com a nova chave (env limpo).
+Única geração Flash 5s/720P/9:16: blocked/sem job_id em 1,92s, sem MP4,
+sem custo neste caminho; sem entrada pending na auditoria; GET /v1/videos
+404 (sem recuperação por listagem). Correção sem nova geração: servidor
+aceita video_id|id|task_id e audita erro HTTP sanitizado; gateway projeta
+o detalhe; teste novo do caminho de erro (402) em test_media_homologation.
+Regressão na venv: raiz 54/54 e WAN 12/12. Total: 66 testes aprovados.
+Nenhuma segunda tentativa foi executada.
+
+--- Ciclo autorizado Agnes (5 tentativas) + Desktop V0.5 (9 de dezembro de 2026) ---
+Agnes: 5/5 HTTP 503 video_queue_full (prechecks OK; esperas 60/120/300/600s
+sem Retry-After; total 1.093,97s; auditoria com 5 entradas agnes_http_503),
+sem MP4 e sem custo neste caminho. Nenhuma tentativa além das autorizadas.
+Desktop: test_desktop_radar 7 testes OK (serviço do Radar + smoke da GUI).
+Regressão na venv: raiz 61/61 (core 9 + CI 18 + factory 15 + homologação 12
++ desktop 7) e WAN 12/12. Total: 73 testes aprovados (66 preservados + 7 novos).
+
+--- Homologação funcional do Radar (GUI, 9 de dezembro de 2026) ---
+Dirigida pelos widgets reais: busca ML -> erro 403 apresentado na interface
+(token ausente); busca Amazon -> orientação de credenciais; importação de
+5 produtos reais observados na Amazon BR; filtro de preço, ordenação,
+seleção com imagem/link, persistência ao fechar/reabrir comprovadas.
+test_desktop_radar atualizado: 9 testes (busca ML com sold_quantity,
+bloqueio sem credenciais, persistência). Regressão final na venv:
+raiz 63/63 + WAN 12/12 = 75 testes aprovados.

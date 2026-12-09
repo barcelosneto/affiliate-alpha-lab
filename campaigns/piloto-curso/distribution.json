@@ -1,0 +1,34 @@
+[
+  {
+    "channel": "Instagram Reels",
+    "format": "9:16",
+    "status": "manual_review_required",
+    "campaign_id": "piloto-curso",
+    "caption_file": "post.txt",
+    "destination": "index.html"
+  },
+  {
+    "channel": "YouTube Shorts",
+    "format": "9:16",
+    "status": "manual_review_required",
+    "campaign_id": "piloto-curso",
+    "caption_file": "post.txt",
+    "destination": "index.html"
+  },
+  {
+    "channel": "TikTok",
+    "format": "9:16",
+    "status": "manual_review_required",
+    "campaign_id": "piloto-curso",
+    "caption_file": "post.txt",
+    "destination": "index.html"
+  },
+  {
+    "channel": "Facebook Reels",
+    "format": "9:16",
+    "status": "manual_review_required",
+    "campaign_id": "piloto-curso",
+    "caption_file": "post.txt",
+    "destination": "index.html"
+  }
+]

@@ -1,0 +1,23 @@
+{
+  "data_kind": "demo",
+  "note": "MODELO DEMONSTRATIVO — substitua todos os campos por dados reais observados antes de usar. Não são preço, comissão ou link reais.",
+  "name": "Produto Demonstrativo — Trocar por produto real",
+  "product_kind": "physical",
+  "source": "mercadolivre",
+  "source_product_id": "MLB-DEMO-FABRICA",
+  "url": "https://www.mercadolivre.com.br/p/MLB-DEMO-FABRICA",
+  "affiliate_url": "https://example.com/afiliado-demo",
+  "price_brl": 199.9,
+  "commission_brl": 19.9,
+  "benefit": "Benefício demonstrativo observado pelo operador (substituir pelo benefício real comprovado)",
+  "rating": 4.5,
+  "reviews_count": 1200,
+  "demand_signal": 80,
+  "available": true,
+  "image_url": "https://example.com/produto-demo.jpg",
+  "evidence": {
+    "source_url": "https://www.mercadolivre.com.br/p/MLB-DEMO-FABRICA",
+    "reference": "Demonstração: trocar pela observação real (data, preço e comissão vistos na fonte)",
+    "checked_by": "operador"
+  }
+}

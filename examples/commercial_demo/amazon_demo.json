@@ -1,0 +1,21 @@
+{
+  "data_kind": "demo",
+  "source": "amazon",
+  "note": "DADOS DEMONSTRATIVOS FICTÍCIOS — não são preço, comissão ou disponibilidade reais. Formato aproximado de resposta da Product Advertising API.",
+  "products": [
+    {
+      "ASIN": "B000DEMO01",
+      "ItemInfo": {
+        "Title": {"DisplayValue": "Produto Físico Demonstrativo A"},
+        "Features": {"DisplayValue": "Benefício demonstrativo informado no payload"}
+      },
+      "Offers": {"Listings": [{"Price": {"Amount": 199.9, "Currency": "BRL"},
+                               "Availability": {"Message": "In Stock"}}]},
+      "DetailPageURL": "https://www.amazon.com.br/dp/B000DEMO01",
+      "Images": {"Primary": {"Large": {"URL": "https://example.com/demo-a.jpg"}}},
+      "rating": 4.5,
+      "reviews_count": 1200,
+      "demand_signal": 80
+    }
+  ]
+}

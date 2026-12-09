@@ -1,0 +1,18 @@
+{
+  "data_kind": "demo",
+  "source": "shopee",
+  "note": "DADOS DEMONSTRATIVOS FICTÍCIOS — não são preço, comissão ou disponibilidade reais. Formato aproximado de item da Shopee Open Platform.",
+  "products": [
+    {
+      "item_id": 900000001,
+      "item_name": "Produto Físico Demonstrativo C",
+      "price_info": {"current_price": 89.9, "currency": "BRL", "stock_info": {"current_stock": 40}},
+      "rating_star": 4.8,
+      "total_review": 5000,
+      "image_url": "https://example.com/demo-c.jpg",
+      "video_url": "https://example.com/demo-c.mp4",
+      "benefit": "Benefício demonstrativo informado no payload",
+      "demand_signal": 120
+    }
+  ]
+}

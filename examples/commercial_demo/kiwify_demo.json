@@ -1,0 +1,20 @@
+{
+  "data_kind": "demo",
+  "source": "kiwify",
+  "note": "DADOS DEMONSTRATIVOS FICTÍCIOS — não são preço, comissão ou vendas reais. Comissão demonstrativa incluída apenas para exercitar o mapeamento.",
+  "products": [
+    {
+      "id": "demo-ebook-1",
+      "name": "Ebook Digital Demonstrativo E",
+      "price_cents": 9700,
+      "commission_percent": 40,
+      "product_url": "https://example.com/kiwify-demo-e",
+      "status": "active",
+      "benefit": "Benefício demonstrativo informado no payload",
+      "rating": 3.5,
+      "reviews_count": 40,
+      "demand_signal": 25,
+      "image_url": "https://example.com/demo-e.jpg"
+    }
+  ]
+}
