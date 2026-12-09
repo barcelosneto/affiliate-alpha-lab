@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Affiliate Alpha Lab — Web</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">Affiliate Alpha Lab<small>Web local · V0.6</small></div>
+    <nav id="nav">
+      <button data-page="dashboard" class="active">Painel geral</button>
+      <button data-page="radar">Affiliate Radar</button>
+      <button data-page="intelligence">Affiliate Intelligence</button>
+      <button data-page="wan">WAN Studio</button>
+      <button data-page="pages">Affiliate Pages</button>
+      <button data-page="distribution">Affiliate Distribution</button>
+      <button data-page="analytics">Affiliate Analytics</button>
+    </nav>
+    <p class="side-note">Dados reais e demonstrativos são mostrados separados.</p>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h1 id="pageTitle">Painel geral</h1>
+      <span id="statusPill" class="pill">Carregando…</span>
+      <button id="btnShutdown" class="ghost danger">Encerrar servidor</button>
+    </header>
+    <div id="banner" class="banner hidden" role="alert"></div>
+
+    <!-- Dashboard -->
+    <section id="page-dashboard" class="page">
+      <div class="cards">
+        <div class="card"><h3>Produtos reais</h3><p class="big" id="cardReal">—</p><small>somente dados reais observados</small></div>
+        <div class="card"><h3>Demonstrações</h3><p class="big" id="cardDemo">—</p><small>nunca contados como reais</small></div>
+        <div class="card"><h3>Fontes configuradas</h3><p class="big" id="cardSources">—</p><small>status das conexões</small></div>
+        <div class="card"><h3>Maior comissão real/venda</h3><p class="big" id="cardBest">—</p><small id="cardBestName">sem comissão real observada</small></div>
+      </div>
+      <div class="grid2">
+        <div class="panel"><h2>Produtos por fonte</h2><canvas id="chart" width="640" height="240"></canvas>
+          <p class="legend"><span class="sw real"></span> real <span class="sw demo"></span> demonstrativo</p></div>
+        <div class="panel"><h2>Operação</h2><pre id="dashInfo" class="info">Carregando…</pre></div>
+      </div>
+      <button id="btnDashRefresh" class="primary">Atualizar painel</button>
+    </section>
+
+    <!-- Radar -->
+    <section id="page-radar" class="page hidden">
+      <p class="subtitle">Busque, importe e filtre produtos reais das fontes comerciais.</p>
+      <div class="panel">
+        <div class="filters">
+          <label>Fonte<select id="fSource">
+            <option value="">Todas</option><option value="amazon">Amazon</option>
+            <option value="mercadolivre">Mercado Livre</option><option value="shopee">Shopee</option>
+            <option value="hotmart">Hotmart</option><option value="kiwify">Kiwify</option></select></label>
+          <label>Categoria<select id="fKind"><option value="">Todos</option><option value="physical">Físico</option><option value="digital">Digital</option></select></label>
+          <label>Proveniência<select id="fData"><option value="">Todos</option><option value="real">Real</option><option value="demo">Demonstrativo</option></select></label>
+          <label>Buscar nome/ID<input id="fQuery" type="search" placeholder="termo ou ID"></label>
+          <label>Preço mín (R$)<input id="fMinPrice" inputmode="decimal" placeholder="0"></label>
+          <label>Preço máx (R$)<input id="fMaxPrice" inputmode="decimal" placeholder="sem limite"></label>
+          <label>Demanda mín<input id="fMinDemand" type="number" min="0" placeholder="0"></label>
+          <label>Comissão mín (R$)<input id="fMinCommission" inputmode="decimal" placeholder="0"></label>
+        </div>
+        <div class="toolbar">
+          <input id="searchTerm" placeholder="Buscar termo no marketplace (ex.: cafeteira espresso)">
+          <button id="btnSearch" class="primary">Pesquisar</button>
+          <input id="mlId" placeholder="ID Mercado Livre (ex.: MLB123)" size="22">
+          <button id="btnFetchMl">Buscar ID</button>
+        </div>
+        <div class="toolbar">
+          <button id="btnManual">Cadastrar produto</button>
+          <label class="filebtn">Importar JSON<input id="fileJson" type="file" accept=".json" hidden></label>
+          <label class="filebtn">Importar CSV (núcleo)<input id="fileCsv" type="file" accept=".csv" hidden></label>
+          <button id="btnConnections">Conexões das plataformas</button>
+          <button id="btnExportCsv">Exportar CSV</button>
+          <button id="btnExportJson">Exportar JSON</button>
+          <button id="btnSendIntel" class="primary">Enviar selecionados ao Intelligence</button>
+          <button id="btnRefreshRadar">Atualizar</button>
+          <button id="btnClearFilters" class="ghost">Limpar filtros</button>
+        </div>
+      </div>
+
+      <div id="searchPanel" class="panel hidden">
+        <h2>Resultados da busca <span id="searchMeta" class="muted"></span></h2>
+        <div class="tablewrap"><table><thead><tr>
+          <th></th><th>Produto</th><th>Preço</th><th>Vendidos</th><th>Avaliação</th><th>Comissão</th><th>Link original</th>
+        </tr></thead><tbody id="searchRows"></tbody></table></div>
+        <div class="toolbar">
+          <button id="btnSaveSearch" class="primary">Salvar selecionados no banco</button>
+          <button id="btnCloseSearch" class="ghost">Fechar resultados</button>
+        </div>
+      </div>
+
+      <div class="radar-grid">
+        <div class="panel tablepanel">
+          <div class="tablewrap"><table id="productsTable"><thead><tr>
+            <th></th><th>Fonte</th><th>Produto</th><th>Tipo</th><th>Preço</th><th>Comissão/venda</th>
+            <th>Avaliação</th><th>Demanda</th><th>Vendidos</th><th>Disponível</th><th>Coleta</th><th>Proveniência</th><th>Link</th>
+          </tr></thead><tbody id="productRows"></tbody></table></div>
+          <p id="productsCount" class="muted"></p>
+        </div>
+        <aside class="panel detail">
+          <h2>Detalhes do produto</h2>
+          <img id="detailImg" alt="Imagem do produto selecionado" class="hidden">
+          <p id="detailEmpty" class="muted">Selecione um produto na lista para ver imagem, histórico e link.</p>
+          <div id="detailInfo"></div>
+          <h3>Histórico comercial</h3>
+          <div class="tablewrap"><table><thead><tr><th>Data</th><th>Preço</th><th>Comissão</th><th>Avaliação</th><th>Disponível</th></tr></thead>
+          <tbody id="historyRows"></tbody></table></div>
+          <p id="evoInfo" class="muted"></p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Intelligence -->
+    <section id="page-intelligence" class="page hidden">
+      <p class="subtitle">Ranking econômico por lucro sob estresse, com premissas do operador (estimativas) separadas dos dados reais.</p>
+      <div class="panel">
+        <h2>Premissas de conversão e custo (estimativas do operador)</h2>
+        <div class="filters">
+          <label>Views esperadas<input id="pViews" type="number" min="0" placeholder="10000"></label>
+          <label>CTR (%)<input id="pCtr" inputmode="decimal" placeholder="2"></label>
+          <label>CVR (%)<input id="pCvr" inputmode="decimal" placeholder="5"></label>
+          <label>Aprovação (%)<input id="pApproval" inputmode="decimal" placeholder="80"></label>
+          <label>Custo de produção (R$)<input id="pCost" inputmode="decimal" placeholder="30"></label>
+        </div>
+        <div class="toolbar">
+          <button id="btnSavePremises" class="primary">Salvar premissas e calcular</button>
+          <label class="check"><input id="intelOnlyEligible" type="checkbox"> Somente elegíveis</label>
+          <label class="check"><input id="intelIncludeDemo" type="checkbox"> Incluir demonstrativos</label>
+          <input id="intelQuery" placeholder="Buscar no ranking">
+          <button id="btnCalcRanking">Calcular ranking</button>
+        </div>
+        <p id="intelSummary" class="muted"></p>
+      </div>
+      <div class="grid2">
+        <div class="panel"><h2>Ranking econômico</h2>
+          <div class="tablewrap"><table><thead><tr><th>#</th><th>Produto</th><th>Fonte</th><th>Dado</th><th>Comissão/venda</th><th>Lucro esperado</th><th>Estresse</th><th>Audiovisual</th><th>Elegível</th></tr></thead>
+          <tbody id="rankingRows"></tbody></table></div></div>
+        <div>
+          <div class="panel"><h2>Top 5 candidatos</h2>
+            <div class="tablewrap"><table><thead><tr><th>#</th><th>Produto</th><th>Comissão/venda</th><th>Estresse</th><th>Audiovisual</th></tr></thead>
+            <tbody id="top5Rows"></tbody></table></div>
+            <div class="toolbar">
+              <button id="btnBrief" class="primary">Gerar briefing do selecionado</button>
+              <button id="btnSaveTop5">Salvar seleção Top 5</button>
+            </div></div>
+          <div class="panel"><h2>Detalhes e motivos</h2><pre id="intelDetails" class="info">Calcule o ranking e selecione um produto.</pre></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Placeholders -->
+    <section id="page-wan" class="page hidden"><div class="panel"><h2>WAN Studio</h2><p>Produção de vídeos (roteiros, narração, legendas e exportação) já existe no backend. A tela dedicada entra na próxima etapa.</p></div></section>
+    <section id="page-pages" class="page hidden"><div class="panel"><h2>Affiliate Pages</h2><p>Páginas comerciais já são geradas pelo núcleo e pela Factory. A tela dedicada entra na próxima etapa.</p><p id="metricPages" class="muted"></p></div></section>
+    <section id="page-distribution" class="page hidden"><div class="panel"><h2>Affiliate Distribution</h2><p>Manifesto e textos por canal já são gerados pelo núcleo/Factory. A tela dedicada entra na próxima etapa.</p></div></section>
+    <section id="page-analytics" class="page hidden"><div class="panel"><h2>Affiliate Analytics</h2><p>Comissões, estornos, custos e ROI já são calculados sobre o SQLite. A tela dedicada entra na próxima etapa.</p><p id="metricAnalytics" class="muted"></p></div></section>
+  </main>
+</div>
+
+<dialog id="manualDialog">
+  <form method="dialog" id="manualForm">
+    <h2>Cadastrar produto manualmente</h2>
+    <div class="formgrid">
+      <label>Fonte *<select id="mSource"><option value="mercadolivre">Mercado Livre</option><option value="amazon">Amazon</option><option value="shopee">Shopee</option><option value="hotmart">Hotmart</option><option value="kiwify">Kiwify</option></select></label>
+      <label>ID na fonte *<input id="mId" required></label>
+      <label>Nome *<input id="mName" required></label>
+      <label>Categoria<select id="mKind"><option value="physical">Físico</option><option value="digital">Digital</option></select></label>
+      <label>Preço (R$)<input id="mPrice" inputmode="decimal"></label>
+      <label>Comissão fixa (R$)<input id="mCommissionBrl" inputmode="decimal"></label>
+      <label>Comissão (%)<input id="mCommissionPct" inputmode="decimal"></label>
+      <label>Avaliação (0–5)<input id="mRating" inputmode="decimal"></label>
+      <label>Nº de avaliações<input id="mReviews" type="number" min="0"></label>
+      <label>Demanda (sinal)<input id="mDemand" type="number" min="0"></label>
+      <label>URL do produto<input id="mUrl" type="url"></label>
+      <label>URL de afiliado<input id="mAffiliate" type="url"></label>
+      <label>URL imagem<input id="mImage" type="url"></label>
+      <label>Classificação<select id="mDataKind"><option value="real">Real (informado pelo operador)</option><option value="demo">Demonstrativo</option></select></label>
+      <label class="check"><input id="mAvailable" type="checkbox" checked> Disponível</label>
+    </div>
+    <label>Benefício informado<textarea id="mBenefit" rows="2"></textarea></label>
+    <div class="toolbar">
+      <button type="submit" class="primary" id="mSave">Salvar produto</button>
+      <button type="button" id="mCancel" class="ghost">Cancelar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="connDialog">
+  <h2>Conexões das plataformas</h2>
+  <div class="tablewrap"><table><thead><tr><th>Fonte</th><th>Configurada</th><th>Variáveis presentes</th><th>Faltantes</th><th>Busca ao vivo</th></tr></thead>
+  <tbody id="connRows"></tbody></table></div>
+  <pre id="connGuidance" class="info"></pre>
+  <p class="muted">As chaves ficam no ambiente do usuário; esta tela nunca recebe nem mostra valores de credenciais.</p>
+  <button id="connClose" class="ghost">Fechar</button>
+</dialog>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

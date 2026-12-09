@@ -9,6 +9,7 @@ Nenhum dado é inventado: observações demonstrativas são separadas das reais.
 import csv
 import json
 import sys
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -144,11 +145,23 @@ class RadarService:
     # -------------------------------------------------------- importações --
     def import_json_payload(self, path, source=None, data_kind=None):
         payload = json.loads(Path(path).read_text(encoding="utf-8-sig"))
+        return self.import_payload_object(payload, source=source, data_kind=data_kind)
+
+    def import_payload_object(self, payload, source=None, data_kind=None):
         src = source or ci.infer_source(payload)
         obs, errors = ci.get_adapter(src).parse(payload, data_kind=data_kind or "real")
         n = ci.save_observations(self.conn, obs)
         return {"source": src, "imported": n, "errors": errors,
                 "data_kinds": sorted({o["data_kind"] for o in obs})}
+
+    def import_csv_text(self, content):
+        with tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False, encoding="utf-8") as fh:
+            fh.write(content)
+            tmp = fh.name
+        try:
+            return self.import_csv_core(tmp)
+        finally:
+            Path(tmp).unlink(missing_ok=True)
 
     def import_csv_core(self, path):
         conn = core.connect(self.core_db)
