@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Affiliate Alpha Lab — Demo</title>
+<style>
+  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;background:#eef2f6;color:#172638;line-height:1.55}
+  header{background:#0f2233;color:#fff;padding:44px 24px;text-align:center}
+  header h1{margin:0 0 8px;font-size:34px}
+  header p{margin:0;color:#b9cddd}
+  main{max-width:960px;margin:0 auto;padding:28px 20px 60px}
+  section{background:#fff;border:1px solid #d5dee8;border-radius:14px;padding:22px 26px;margin-bottom:18px}
+  h2{margin-top:0;color:#0b6e5e}
+  ul{margin:8px 0;padding-left:22px}
+  img{max-width:100%;border:1px solid #d5dee8;border-radius:10px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}}
+  code{background:#eef3f8;padding:2px 6px;border-radius:5px}
+  .note{background:#fff8e6;border:1px solid #ecd9a8;border-radius:10px;padding:12px 16px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Affiliate Alpha Lab</h1>
+  <p>Personal, local-only application for affiliate product research</p>
+</header>
+<main>
+  <section>
+    <h2>What it does</h2>
+    <p>Affiliate Alpha Lab is a personal application used exclusively with its owner's
+    Mercado Livre account. With the owner's OAuth token, it performs <strong>read-only</strong>
+    catalog searches and item lookups on Mercado Libre (title, price, images, ratings,
+    reviews and sold quantity) and organizes the results in a local SQLite database
+    on the owner's own computer for affiliate product research.</p>
+    <p>It does <strong>not</strong> create or edit listings, manage orders, shipments,
+    payments, prices or advertising campaigns, and no other users can connect their accounts.</p>
+  </section>
+
+  <section>
+    <h2>Main features</h2>
+    <ul>
+      <li>Dashboard with commercial indicators computed from the local database (real vs. demonstrative data always shown separately).</li>
+      <li>Affiliate Radar: marketplace selection, product search, manual/imported product registration, filters (category, price, demand, commission), product history, exports and connections status.</li>
+      <li>Affiliate Intelligence: operator assumptions (views, CTR, CVR, approval, production cost), economic ranking with stress scenario, Top 5 selection and commercial briefings.</li>
+      <li>Local web interface served on <code>127.0.0.1</code> — credentials stay in the owner's environment / Windows Credential Manager and are never stored in this repository.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Screenshots (local app)</h2>
+    <div class="grid">
+      <figure>
+        <img src="assets/gui-radar-homologacao.png" alt="Affiliate Radar screen with imported products, filters and product details">
+        <figcaption>Affiliate Radar: imported catalog products with photos, prices, ratings and original links.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/gui-intelligence-homologacao.png" alt="Affiliate Intelligence screen with assumptions, ranking and Top 5">
+        <figcaption>Affiliate Intelligence: assumptions form, economic ranking and Top 5 candidates.</figcaption>
+      </figure>
+    </div>
+    <p class="note">Screenshots show the owner's local application. Product data shown was imported from public catalog pages for research; live Mercado Livre search requires the owner's developer access token.</p>
+  </section>
+
+  <section>
+    <h2>Technology</h2>
+    <ul>
+      <li>Python (standard library web server + SQLite), HTML/CSS/JavaScript frontend.</li>
+      <li>Runs locally on the owner's computer; no hosted service and no third-party accounts are connected by default.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>
