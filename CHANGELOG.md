@@ -8,7 +8,7 @@ Formato inspirado em Keep a Changelog. Datas em 2026-12-09 (ambiente local).
 - `web_app/` (stdlib `http.server`, bind 127.0.0.1): servidor + API JSON (`/api/dashboard`, `/api/products`, busca/importações, premissas/ranking/briefing da Intelligence, `/api/shutdown`) e frontend responsivo em pt-BR (menu lateral com os seis módulos, cartões/gráfico do dashboard, Radar completo com imagens/filtros/histórico/exportação/envio ao Intelligence, Intelligence funcional). Cada requisição usa sessão própria do serviço sobre o mesmo SQLite.
 - Backend: campo `sold_quantity` mapeado das fontes; busca oficial por termo no Mercado Livre (token opcional via env); fetch JSON com contexto truststore quando disponível.
 - Atalho da Área de Trabalho passou a abrir a web (`pythonw web_app/server.py` + navegador automático; botão Encerrar servidor na interface). A GUI Tk da V0.5 permanece no repositório como legado preservado.
-- 5 testes de integração HTTP novos; total 82 testes aprovados na venv. Verificado no navegador real: dashboard e Radar com os 5 produtos reais importados (imagens/preços visíveis).
+- 5 testes de integração HTTP novos (+1 de mapeamento de imagem das fontes); total 83 testes aprovados na venv. Verificado no navegador real: dashboard e Radar com os 5 produtos reais importados (imagens/preços visíveis, 5/5 miniaturas e detalhe carregados).
 
 ## [0.5.1] — 2026-12-09 — Affiliate Intelligence na GUI
 
