@@ -120,3 +120,14 @@ ranking dos 5 produtos reais recalculado (0 elegíveis: comissão não
 informada pela fonte, motivo exibido), captura em
 homologation/gui-intelligence-homologacao.png.
 Regressão final na venv: raiz 65/65 + WAN 12/12 = 77 testes aprovados.
+
+--- Web V0.6 + fotos + comissão informável (9 de dezembro de 2026) ---
+test_web_app: 6 testes OK (health/index, cadastro+listagem+persistência,
+comissão pela API com dashboard, premissas/ranking/briefing pela API,
+busca sem credencial com erro claro, sources sem valores).
+test_desktop_radar: 12 testes (inclui informar comissão fixa/% e
+mapeamento de imagem thumbnail/cover em test_commercial_intelligence).
+Verificação no navegador: dashboard e Radar web com os 5 produtos reais
+(5/5 miniaturas e imagem do detalhe carregadas); diálogo Informar
+comissão abre com o produto selecionado (fechado sem salvar no teste).
+Regressão final na venv: raiz 73/73 + WAN 12/12 = 85 testes aprovados.

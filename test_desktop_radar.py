@@ -99,6 +99,20 @@ class TestRadarService(unittest.TestCase):
         self.assertIn("Briefing comercial", texto)
         self.assertIn("Estimativas", texto)
 
+    def test_informar_comissao_fixa_e_percentual(self):
+        upd = self.svc.set_commission("mercadolivre", "R1", commission_brl=25.0,
+                                      evidence="Painel do programa 2026-12-09")
+        self.assertEqual(upd["commission_cents_brl"], 2500)
+        self.assertEqual(upd["commission_evidence"], "Painel do programa 2026-12-09")
+        self.assertEqual(len(self.svc.history("mercadolivre", "R1")), 2)
+        latest = self.svc.list_products({"query": "R1"})[0]
+        self.assertEqual(latest["commission_cents_brl"], 2500)
+        upd2 = self.svc.set_commission("mercadolivre", "R1", commission_percent=10)
+        self.assertEqual(upd2["commission_percent"], 0.1)
+        with self.assertRaises(ValueError):
+            self.svc.set_commission("mercadolieve", "R1", commission_brl=1) if False else \
+                self.svc.set_commission("mercadolivre", "R1", commission_brl=1, commission_percent=5)
+
     def test_busca_ml_parseia_vendidos_e_salva(self):
         from unittest.mock import patch
         payload = {"results": [ml("S1", 300.0, sold_quantity=1500, rating=4.7, reviews_count=88),

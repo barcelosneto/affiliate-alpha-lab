@@ -147,6 +147,12 @@ def make_handler(service_factory):
                     obs = data.get("observations") or []
                     self._send({"saved": self._with_service(
                         lambda s: s.save_search_results(obs))})
+                elif path == "/api/products/commission":
+                    self._send(self._with_service(lambda s: s.set_commission(
+                        data.get("source"), data.get("product_id"),
+                        commission_brl=data.get("commission_brl"),
+                        commission_percent=data.get("commission_percent"),
+                        evidence=data.get("evidence"))), 201)
                 elif path == "/api/products/manual":
                     self._send(self._with_service(
                         lambda s: s.register_manual(data.get("form") or {})), 201)

@@ -64,6 +64,21 @@ class TestWebApp(unittest.TestCase):
         dash = json.loads(body)
         self.assertEqual(dash["real_count"], 1)
 
+    def test_informar_comissao_pela_api(self):
+        form = {"source": "amazon", "source_product_id": "B0WEB1", "name": "Prod Comissão",
+                "product_kind": "physical", "price_brl": 100.0, "benefit": "Benefício",
+                "available": True, "data_kind": "real"}
+        code, _ = self.call("/api/products/manual", "POST", {"form": form})
+        self.assertEqual(code, 201)
+        code, body = self.call("/api/products/commission", "POST",
+                               {"source": "amazon", "product_id": "B0WEB1",
+                                "commission_percent": 10, "evidence": "painel 2026-12-09"})
+        self.assertEqual(code, 201, body)
+        upd = json.loads(body)
+        self.assertEqual(upd["commission_percent"], 0.1)
+        code, body = self.call("/api/dashboard")
+        self.assertEqual(json.loads(body)["best_commission_cents"], 1000)
+
     def test_premissas_e_ranking_pela_api(self):
         form = {"source": "mercadolivre", "source_product_id": "MLB-WEB-1", "name": "Prod Ranking",
                 "product_kind": "physical", "price_brl": 200.0, "commission_brl": 20.0,

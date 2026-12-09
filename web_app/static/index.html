@@ -106,6 +106,7 @@
           <img id="detailImg" alt="Imagem do produto selecionado" class="hidden">
           <p id="detailEmpty" class="muted">Selecione um produto na lista para ver imagem, histórico e link.</p>
           <div id="detailInfo"></div>
+          <div class="toolbar"><button id="btnSetCommission" class="primary" disabled>Informar comissão deste produto</button></div>
           <h3>Histórico comercial</h3>
           <div class="tablewrap"><table><thead><tr><th>Data</th><th>Preço</th><th>Comissão</th><th>Avaliação</th><th>Disponível</th></tr></thead>
           <tbody id="historyRows"></tbody></table></div>
@@ -184,6 +185,23 @@
     <div class="toolbar">
       <button type="submit" class="primary" id="mSave">Salvar produto</button>
       <button type="button" id="mCancel" class="ghost">Cancelar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="commissionDialog">
+  <form method="dialog" id="commissionForm">
+    <h2>Informar comissão do produto</h2>
+    <p id="commissionProduct" class="muted"></p>
+    <div class="formgrid">
+      <label>Comissão fixa (R$)<input id="cFixed" inputmode="decimal" placeholder="ex.: 15,00"></label>
+      <label>Comissão percentual (%)<input id="cPercent" inputmode="decimal" placeholder="ex.: 10"></label>
+    </div>
+    <label>Evidência no painel de afiliados (URL/referência e data)<input id="cEvidence" placeholder="ex.: Associates Central — relatório de ganhos 2026-12-09"></label>
+    <p class="muted">Informe exatamente um dos dois valores. APIs de catálogo não exibem comissão; o valor vem do seu painel do programa de afiliados.</p>
+    <div class="toolbar">
+      <button type="submit" class="primary" id="cSave">Salvar comissão</button>
+      <button type="button" id="cCancel" class="ghost">Cancelar</button>
     </div>
   </form>
 </dialog>

@@ -2,7 +2,7 @@
 const $ = (s) => document.querySelector(s);
 const SHORT = {amazon:"Amazon", mercadolivre:"Mercado Livre", shopee:"Shopee", hotmart:"Hotmart", kiwify:"Kiwify"};
 const moneyFmt = new Intl.NumberFormat("pt-BR", {style:"currency", currency:"BRL"});
-let currentProducts = [], searchRows = [], rankedRows = [], top5Candidates = [];
+let currentProducts = [], searchRows = [], rankedRows = [], top5Candidates = [], selectedProduct = null;
 
 function brl(cents){ return cents===null||cents===undefined ? "—" : moneyFmt.format(cents/100); }
 function num(v){ return v===null||v===undefined ? "—" : String(v); }
@@ -106,6 +106,7 @@ function currentFilters(){
   };
 }
 async function loadProducts(){
+  selectedProduct=null; $("#btnSetCommission").disabled=true;
   const f=currentFilters();
   const qs=new URLSearchParams();
   Object.entries(f).forEach(([k,v])=>{ if(v!==null&&v!==""&&v!==undefined) qs.set(k,String(v)); });
@@ -129,6 +130,8 @@ async function loadProducts(){
 function escapeHtml(s){ const d=document.createElement("div"); d.textContent=s??""; return d.innerHTML; }
 
 async function selectProduct(o){
+  selectedProduct=o;
+  $("#btnSetCommission").disabled=false;
   document.querySelectorAll("#productRows tr").forEach(tr=>tr.classList.toggle("selected", currentProducts[+tr.dataset.idx]===o));
   const img=$("#detailImg");
   img.onerror=()=>img.classList.add("hidden");
@@ -143,7 +146,8 @@ async function selectProduct(o){
     Avaliação: ${num(o.rating)} (${num(o.reviews_count)} avaliações) · Vendidos: ${num(o.sold_quantity)} · Demanda: ${num(o.demand_signal)}<br>
     Disponível: ${o.available===true?"sim":o.available===false?"não":"não informada"}<br>
     ${o.benefit?`Benefício informado: ${escapeHtml(o.benefit)}<br>`:""}
-    Link original: ${o.url?`<a href="${o.url}" target="_blank" rel="noopener">${escapeHtml(o.url)}</a>`:"não informado"}</p>`;
+    Link original: ${o.url?`<a href="${o.url}" target="_blank" rel="noopener">${escapeHtml(o.url)}</a>`:"não informado"}
+    ${o.commission_evidence?`<br>Evidência da comissão: ${escapeHtml(o.commission_evidence)}`:""}</p>`;
   try{
     const h=await api(`/api/products/${encodeURIComponent(o.source)}/${encodeURIComponent(o.source_product_id)}/history`);
     $("#historyRows").innerHTML=h.history.map(x=>`<tr><td>${(x.collected_at||"").slice(0,10)}</td><td>${brl(x.price_cents_brl)}</td><td>${brl(effCommission(x))}</td><td>${num(x.rating)}</td><td>${x.available===true?"sim":x.available===false?"não":"—"}</td></tr>`).join("");
@@ -236,6 +240,30 @@ function collectManualForm(){
     reviews_count: parseIntOrNull($("#mReviews").value), demand_signal: parseIntOrNull($("#mDemand").value),
   };
 }
+
+// ---------------- comissão do produto ----------------
+$("#btnSetCommission").addEventListener("click", ()=>{
+  if(!selectedProduct) return;
+  $("#commissionProduct").textContent=`${selectedProduct.name} (${selectedProduct.source}:${selectedProduct.source_product_id})`;
+  $("#cFixed").value=""; $("#cPercent").value=""; $("#cEvidence").value="";
+  $("#commissionDialog").showModal();
+});
+$("#cCancel").addEventListener("click", ()=>$("#commissionDialog").close());
+$("#commissionForm").addEventListener("submit", async ev=>{
+  ev.preventDefault();
+  const fixed=parseNum($("#cFixed").value), percent=parseNum($("#cPercent").value);
+  if((fixed===null)===(percent===null)){ setStatus("Informe exatamente um valor: comissão fixa (R$) ou percentual (%).", true); return; }
+  try{
+    const o=await api("/api/products/commission",{method:"POST",body:JSON.stringify({
+      source:selectedProduct.source, product_id:selectedProduct.source_product_id,
+      commission_brl:fixed, commission_percent:percent, evidence:$("#cEvidence").value.trim()})});
+    $("#commissionDialog").close();
+    setStatus(`Comissão registrada para ${o.name}: ${brl(effCommission(o))} por venda.`);
+    await loadProducts(); await loadDashboard();
+    const again=currentProducts.find(x=>x.source===o.source&&x.source_product_id===o.source_product_id);
+    if(again) await selectProduct(again);
+  }catch(e){ setStatus(`Erro: ${e.message}`,true); }
+});
 
 // ---------------- conexões ----------------
 async function openConnections(){

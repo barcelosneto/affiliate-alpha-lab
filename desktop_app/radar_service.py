@@ -227,6 +227,35 @@ class RadarService:
         ci.save_observations(self.conn, obs)
         return obs[0]
 
+    def set_commission(self, source, product_id, *, commission_brl=None,
+                       commission_percent=None, evidence=None):
+        """Grava nova snapshot do produto com a comissão informada pelo operador.
+
+        Exatamente um dos valores é obrigatório. Percentual pode vir em pontos
+        percentuais (ex.: 10 = 10%) ou fração (0.10). Nada é presumido: sem
+        valor, nada é salvo.
+        """
+        if (commission_brl is None) == (commission_percent is None):
+            raise ValueError("Informe exatamente um valor: comissão fixa (R$) ou percentual (%).")
+        obs = next((o for o in self.latest()
+                    if o["source"] == source and o["source_product_id"] == str(product_id)), None)
+        if obs is None:
+            raise ValueError("Produto não encontrado no histórico comercial.")
+        updated = dict(obs)
+        if commission_brl is not None:
+            updated["commission_cents_brl"] = ci._money_cents(commission_brl)
+            updated["commission_percent"] = None
+            updated["commission_type"] = "fixed_brl"
+        else:
+            updated["commission_cents_brl"] = None
+            updated["commission_percent"] = ci._percent_fraction(commission_percent)
+            updated["commission_type"] = "percent"
+        updated["commission_evidence"] = (evidence or "").strip() or None
+        from datetime import datetime, timezone
+        updated["collected_at"] = datetime.now(timezone.utc).isoformat()
+        ci.save_observations(self.conn, [updated])
+        return updated
+
     # -------------------------------------------------------- exportação --
     def export_csv(self, observations, out_path):
         fields = ["source", "source_product_id", "name", "product_kind", "data_kind",
