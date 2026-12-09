@@ -273,7 +273,7 @@ async function openConnections(){
   $("#connRows").innerHTML=rows.map(s=>`<tr><td>${SHORT[s.source]||s.source}</td><td>${s.configured?"Sim":"Não"}</td>
     <td>${s.env_present.join(", ")||"—"}</td><td>${s.env_missing.join(", ")||"—"}</td><td>${s.live_fetch}</td></tr>`).join("");
   $("#connGuidance").textContent=rows.map(s=>`${SHORT[s.source]||s.source}: ${s.notes}`).join("\n")+
-    "\nMercado Livre: crie um app gratuito em developers.mercadolibre.com.br e defina MERCADOLIBRE_ACCESS_TOKEN no ambiente para busca/item ao vivo (sem token a API retorna 403).";
+    "\nMercado Livre: crie um app gratuito em developers.mercadolibre.com.br e configure o token pela variável MERCADOLIBRE_ACCESS_TOKEN ou rodando configure_ml_token.py na pasta do projeto (Credential Manager, entrada mascarada). Sem token, busca/item retornam 403.";
   $("#connDialog").showModal();
 }
 

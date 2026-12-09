@@ -252,6 +252,14 @@ class _Resp:
 
 
 class TestFetchECli(unittest.TestCase):
+    def test_ml_token_fallback_credential_manager(self):
+        with patch.dict(os.environ, {}, clear=True), \
+                patch.object(ci, "_cred_read", return_value="tokdo-cofre") as cred:
+            self.assertEqual(ci._ml_token(), "tokdo-cofre")
+            cred.assert_called_once_with("AffiliateAlphaLab/mercadolivre-token")
+        with patch.dict(os.environ, {"MERCADOLIBRE_ACCESS_TOKEN": "tok-env"}, clear=True):
+            self.assertEqual(ci._ml_token(), "tok-env")
+
     def test_fetch_mercadolivre_mock(self):
         capturado = {}
         def fake_open(req, timeout=0, **kwargs):
@@ -259,6 +267,7 @@ class TestFetchECli(unittest.TestCase):
             capturado["auth"] = req.get_header("Authorization")
             return _Resp(json.dumps(ml_item("MLB123")).encode("utf-8"))
         with patch.dict(os.environ, {"MERCADOLIBRE_ACCESS_TOKEN": ""}), \
+                patch.object(ci, "_cred_read", return_value=None), \
                 patch.object(ci.urllib.request, "urlopen", fake_open):
             o = ci.get_adapter("mercadolivre").fetch_item("MLB123", collected_at=NOW)
         self.assertEqual(capturado["url"], "https://api.mercadolibre.com/items/MLB123")

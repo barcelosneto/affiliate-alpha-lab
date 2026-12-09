@@ -62,8 +62,10 @@ SOURCE_META = {
         "env": ["MERCADOLIBRE_ACCESS_TOKEN"],
         "credentials_required": False,
         "live": "public_endpoint",
-        "notes": "API oficial de itens (api.mercadolibre.com). Token é opcional "
-                 "conforme o endpoint; nunca é impresso ou gravado.",
+        "notes": "API oficial (api.mercadolibre.com). Busca/item sem token retornam 403: "
+                 "crie um app gratuito em developers.mercadolibre.com.br e configure "
+                 "MERCADOLIBRE_ACCESS_TOKEN (env) ou rode configure_ml_token.py "
+                 "(Credential Manager). O token nunca é impresso nem gravado no projeto.",
     },
     "shopee": {
         "label": "Shopee",
@@ -378,6 +380,44 @@ def _ssl_context():
         return None
 
 
+def _cred_read(name):
+    """Lê credencial genérica do Windows Credential Manager (retorna None se ausente)."""
+    try:
+        import ctypes
+
+        class _CRED(ctypes.Structure):
+            _fields_ = [("Flags", ctypes.c_uint32), ("Type", ctypes.c_uint32),
+                        ("TargetName", ctypes.c_wchar_p), ("Comment", ctypes.c_wchar_p),
+                        ("LastWritten", ctypes.c_uint64), ("CredentialBlobSize", ctypes.c_uint32),
+                        ("CredentialBlob", ctypes.POINTER(ctypes.c_ubyte)),
+                        ("Persist", ctypes.c_uint32), ("AttributeCount", ctypes.c_uint32),
+                        ("Attributes", ctypes.c_void_p), ("TargetAlias", ctypes.c_wchar_p),
+                        ("UserName", ctypes.c_wchar_p)]
+
+        raw = ctypes.POINTER(_CRED)()
+        advapi = ctypes.WinDLL("Advapi32.dll", use_last_error=True)
+        if not advapi.CredReadW(name, 1, 0, ctypes.byref(raw)):
+            return None
+        try:
+            item = raw.contents
+            return ctypes.string_at(item.CredentialBlob, item.CredentialBlobSize).decode("utf-8")
+        finally:
+            advapi.CredFree(raw)
+    except Exception:
+        return None
+
+
+def _ml_token():
+    """Token do ML: variável de ambiente primeiro; senão Credential Manager."""
+    env = (os.environ.get("MERCADOLIBRE_ACCESS_TOKEN") or "").strip()
+    if env:
+        return env
+    try:
+        return (_cred_read("AffiliateAlphaLab/mercadolivre-token") or "").strip() or None
+    except Exception:
+        return None
+
+
 def _fetch_json(url, headers=None):
     req = urllib.request.Request(url, headers={"Accept": "application/json", **(headers or {})})
     ctx = _ssl_context()
@@ -462,7 +502,7 @@ class MercadoLivreAdapter(BaseAdapter):
         if not re.fullmatch(r"[A-Za-z0-9_-]+", item_id):
             raise ValueError("item_id do Mercado Livre inválido")
         headers = {}
-        token = (os.environ.get("MERCADOLIBRE_ACCESS_TOKEN") or "").strip()
+        token = _ml_token()
         if token:
             headers["Authorization"] = f"Bearer {token}"
         data = _fetch_json(f"https://api.mercadolibre.com/items/{urllib.parse.quote(item_id)}", headers)
@@ -482,7 +522,7 @@ class MercadoLivreAdapter(BaseAdapter):
             raise ValueError("termo de busca vazio")
         lim = max(1, min(50, int(limit)))
         headers = {}
-        token = (os.environ.get("MERCADOLIBRE_ACCESS_TOKEN") or "").strip()
+        token = _ml_token()
         if token:
             headers["Authorization"] = f"Bearer {token}"
         url = "https://api.mercadolibre.com/sites/MLB/search?" + urllib.parse.urlencode({"q": q, "limit": lim})
